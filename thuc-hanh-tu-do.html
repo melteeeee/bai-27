@@ -5054,7 +5054,7 @@ function tn2cHint(){
   if(n.click==='clock5')return 'Đặt đồng hồ về 00:05:00 để đo.';
   if(n.click==='lqrun')return 'Bấm Bắt đầu đo trên LabQuest.';
   if(n.click==='flask0'&&tn2c.open[0]&&tn2cFull(0))return 'Bấm vào bình 1 để đậy nút, giữ nguyên làm đối chứng.';
-  if(n.click)return n.click==='matches'?'Nhấn vào hộp diêm rồi kéo để quẹt diêm.':`Bấm vào bình ${+n.click[5]+1} để mở nút.`;
+  if(n.click)return n.click==='matches'?'Bấm vào hộp diêm (hoặc kéo nhẹ qua mặt hộp) để quẹt một que.':`Bấm vào bình ${+n.click[5]+1} để mở nút.`;
   const name={tweezers:'nhíp',probe:'cảm biến',match:'que diêm đang cháy',film:'màng bọc'}[n.src];
   return `Kéo ${name} tới ${n.dst==='dish'?'đĩa hạt nảy mầm':'bình '+(+n.dst[5]+1)}.`;
 }
@@ -5199,20 +5199,20 @@ function tn2cQuick(){
   if(n.click==='matches')tn2cLight();else if(n.click)tn2cToggleCork(+n.click[5]);
   else if(n.src==='tweezers')tn2cGrab();else if(n.src==='probe')tn2cProbeTo(+n.dst[5],true);else tn2cAct(n.src,+n.dst[5]);
 }
-let matchStrike=null;   // quẹt diêm: nhấn vào hộp diêm rồi kéo ngang qua mặt hộp
+let matchStrike=null;   // quẹt diêm: bấm vào hộp diêm, hoặc kéo nhẹ qua mặt hộp
 window.addEventListener('pointermove',e=>{if(!matchStrike||e.pointerId!==matchStrike.id)return;
-  if(Math.hypot(e.clientX-matchStrike.x,e.clientY-matchStrike.y)>45){matchStrike=null;if(tn2c.active)tn2cLight();}});
-window.addEventListener('pointerup',e=>{if(!matchStrike||e.pointerId!==matchStrike.id)return;matchStrike=null;if(tn2c.active&&!tn2c.lit)tn2cEmit({warn:'Hãy giữ và kéo nhanh que diêm qua hộp để quẹt.'});});
+  if(Math.hypot(e.clientX-matchStrike.x,e.clientY-matchStrike.y)>18){matchStrike=null;if(tn2c.active)tn2cLight();}});
+window.addEventListener('pointerup',e=>{if(!matchStrike||e.pointerId!==matchStrike.id)return;matchStrike=null;if(tn2c.active&&!tn2c.lit&&!tn2cBusy)tn2cLight();});   // bấm hộp diêm (không cần kéo) cũng quẹt được một que
 window.addEventListener('pointercancel',()=>{matchStrike=null;});
 function tn2cMatchDown(e){
   const L=lab5;if(!tn2c.active||!L||tn2cBusy||anims.length||L.flow||tn2c.lit)return false;
-  aim(e);if(!raycaster.ray.intersectsBox(new THREE.Box3().setFromObject(L.matches).expandByScalar(.08)))return false;
+  aim(e);if(!raycaster.ray.intersectsBox(new THREE.Box3().setFromObject(L.matches).expandByScalar(.2)))return false;
   matchStrike={x:e.clientX,y:e.clientY,id:e.pointerId};return true;
 }
 function tn2cClickAt(e){
   const L=lab5;if(!tn2c.active||!L||tn2cBusy||anims.length||L.flow)return false;
   aim(e);
-  if(raycaster.ray.intersectsBox(new THREE.Box3().setFromObject(L.matches).expandByScalar(.08))){return tn2cMatchDown(e);}
+  if(raycaster.ray.intersectsBox(new THREE.Box3().setFromObject(L.matches).expandByScalar(.2))){return tn2cMatchDown(e);}
   const kp=[0,1].find(k=>tn2c.count[k]>0&&tn2c.open[k]&&!tn2cProbed(k)&&!tn2c.filmOn[k]&&L.piles[k]?.visible&&raycaster.ray.intersectsBox(new THREE.Box3().setFromObject(L.piles[k]).expandByScalar(.1)));
   if(kp!==undefined){const s=tn2c;if(s.records.some(r=>r.length)){tn2cEmit({warn:'Đã đo rồi – bấm ⟲ nếu muốn đổi lượng hạt.'});return true;}
     s.count[kp]=Math.max(0,s.count[kp]-1);if(!s.count[kp])s.seeded[kp]=false;window.sfx?.('pick');tn2cApply();tn2cEmit({ok:s.count[kp]?`Đã lấy bớt hạt: bình ${kp+1} còn ${fmtG(s.count[kp]*TRIP_G)} g.`:`Đã lấy hết hạt ra khỏi bình ${kp+1}.`});return true;}
