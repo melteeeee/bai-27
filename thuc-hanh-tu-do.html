@@ -1332,9 +1332,13 @@ const fail=m=>{errorEl.hidden=false;errorEl.textContent=m;};
 // Giới hạn số pixel 3D theo khả năng máy để tránh quá tải GPU trên màn hình độ phân giải cao.
 const weakGPU=(navigator.deviceMemory>0&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency>0&&navigator.hardwareConcurrency<=4)||
   (matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=700);
+/* Chất lượng tự thích ứng: 0 đầy đủ · 1 tắt bóng đổ, giảm độ phân giải, tối đa 30 khung/giây · 2 thêm: kính thường thay kính trong suốt thật (bớt một lượt vẽ cả cảnh).
+   Khi đang vẽ liên tục mà dưới ~22 khung/giây thì tự hạ một mức; nhớ mức cho lần mở sau. Thử: ?q=0 / ?q=1 / ?q=2 (ép mức, không tự đổi). */
+const Q_KEY='yb-hohap-quality',Q_FORCE=new URLSearchParams(location.search).get('q');
+let qLevel=Q_FORCE!==null?Math.max(0,Math.min(2,+Q_FORCE||0)):(()=>{ try{ return Math.min(2,+localStorage.getItem(Q_KEY)||0); }catch(e){ return 0; } })();
 function scenePixelRatio(w=canvas.clientWidth||1,h=canvas.clientHeight||1){
-  const maxPixels=weakGPU?1200000:2500000;
-  return Math.min(window.devicePixelRatio||1,weakGPU?1:1.25,Math.sqrt(maxPixels/(w*h)));   // 1,25: kính dùng transmission vẽ thêm một lượt cả cảnh theo đúng độ phân giải này
+  const maxPixels=qLevel>=2?700000:qLevel>=1||weakGPU?1200000:2500000;
+  return Math.min(window.devicePixelRatio||1,qLevel>=2?.8:qLevel>=1||weakGPU?1:1.25,Math.sqrt(maxPixels/(w*h)));   // 1,25: kính dùng transmission vẽ thêm một lượt cả cảnh theo đúng độ phân giải này
 }
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({canvas,antialias:!weakGPU,preserveDrawingBuffer:false});   /* ảnh chụp cho phiếu: render() rồi toDataURL ngay trong cùng một lượt nên không cần giữ bộ đệm */ }
@@ -1345,6 +1349,33 @@ renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=.72;   // giảm độ sáng chung của cảnh
 renderer.shadowMap.enabled=!weakGPU;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+try{ const gl=renderer.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info'),gpu=ext?String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)):'';
+  if(Q_FORCE===null&&/SwiftShader|llvmpipe|Software|Basic Render/i.test(gpu)) qLevel=2;   // không có card đồ hoạ thật: vào thẳng mức nhẹ nhất
+}catch(e){}
+if(qLevel>=1) renderer.shadowMap.enabled=false;   // mức đã nhớ từ lần trước
+if(Q_FORCE!==null){ try{ localStorage.setItem(Q_KEY,String(qLevel)); }catch(e){} }   // ?q=n: ghi nhớ mức này (vd. ?q=0 trả lại chất lượng đầy đủ cho máy từng bị hạ nhầm)
+/* đổi vật liệu kính trong suốt thật (transmission) sang kính thường — như bộ thông số máy yếu sẵn có */
+function qLiteMaterials(root){
+  root.traverse(o=>{ if(!o.isMesh) return; for(const m of [].concat(o.material)) if(m&&m.transmission>0){ m.transmission=0; m.transparent=true; m.opacity=Math.min(m.opacity,.32); m.depthWrite=false; m.needsUpdate=true; } });
+}
+let qRenders=0,qPrev=0,qSum=0,qN=0,qSince=0,qStrike=0;
+function qApply(){
+  if(qLevel>=1&&renderer.shadowMap.enabled){ renderer.shadowMap.enabled=false; scene.traverse(o=>{ if(o.isMesh) for(const m of [].concat(o.material)) if(m) m.needsUpdate=true; }); }
+  if(qLevel>=2) qLiteMaterials(scene);
+  dirty=true;
+}
+function qSample(now){   // gọi sau mỗi lần vẽ: đo khoảng cách giữa các lần vẽ liên tiếp
+  if(qLevel>=2&&(++qRenders%60===0||qRenders<=3)) qLiteMaterials(scene);   // bàn thí nghiệm dựng sau (lab3–5) cũng được đổi
+  if(Q_FORCE!==null||qLevel>=2){ qPrev=now; return; }
+  if(!qSince) qSince=now;
+  const gap=now-qPrev; qPrev=now;
+  if(now-qSince<4000||gap>250||document.hidden) return;   // bỏ qua lúc mới tải mô hình và các lần vẽ lẻ
+  qSum+=gap; qN++;
+  if(qN>=45){ const avg=qSum/qN; qSum=qN=0;
+    qStrike=avg>45?qStrike+1:0;   // phải chậm 2 đợt đo liền nhau mới hạ (một lúc giật tạm thời không tính)
+    if(qStrike>=2){ qStrike=0; qLevel++; try{ localStorage.setItem(Q_KEY,String(qLevel)); }catch(e){} qApply(); qSince=now; } }
+}
+window.__quality={get level(){ return qLevel; },set:n=>{ qLevel=Math.max(0,Math.min(2,n)); try{ localStorage.setItem(Q_KEY,String(qLevel)); }catch(e){} if(qLevel<1&&!weakGPU) renderer.shadowMap.enabled=true; qApply(); }};
 
 const lin=(r,g,b)=>new THREE.Color().setRGB(r,g,b);          // màu tuyến tính, cùng giá trị với shader cũ
 const scene=new THREE.Scene();
@@ -4540,7 +4571,7 @@ function camKeyMove(dt){
 function loop(now){
   // Tab ẩn không cần mô phỏng hay vẽ. Trên máy yếu, tối đa 30 khung hình/giây.
   if(document.hidden){ last=now; requestAnimationFrame(loop); return; }
-  if(weakGPU&&now-last<1000/30){ requestAnimationFrame(loop); return; }
+  if((weakGPU||qLevel>=1)&&now-last<1000/30){ requestAnimationFrame(loop); return; }
   const dt=Math.min((now-last)/1000,.05); realDt=Math.min((now-last)/1000,1); last=now;   // realDt: thời gian thật (không bị chặn .05) để đồng hồ đo không chậm đi khi máy giật
   if(auto){ yaw+=dt*.22; dirty=true; }
   camKeyMove(dt);
@@ -4559,7 +4590,7 @@ function loop(now){
   if(lab5&&tn2c.active&&lab5.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab5.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
   if(lab4&&tn2b.active&&lab4.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab4.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
   if(lab3&&tn2a.active&&lab3.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab3.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
-  if(dirty){ dirty=false; render(); }
+  if(dirty){ dirty=false; render(); qSample(now); }
   requestAnimationFrame(loop);
 }
 /* ---------------- điều khiển ---------------- */
