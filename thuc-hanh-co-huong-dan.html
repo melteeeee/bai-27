@@ -4739,7 +4739,7 @@ function lqOpenSheet(C,minute){
   const missing=minute>0?lqMinuteMissing(C,minute):-1;
   try{window.__openP3(LQ_SHEET[C.key],missing>=0?missing+1:1,minute);}catch(err){console.error('lqOpenSheet',err);}
   if(!lqPanel.classList.contains('expanded')){lqPanel.classList.add('expanded');lqAutoExp=true;}
-  requestAnimationFrame(()=>{const card=document.querySelector('#p3Modal .modal-card');if(!card||!lqAutoExp)return;const room=card.getBoundingClientRect().left-lqPanel.getBoundingClientRect().left-12;lqPanel.style.maxWidth=Math.max(285,room)+'px';});   // không đè lên phiếu
+  requestAnimationFrame(()=>{const card=document.querySelector('#p3Modal .modal-card');if(!card||!lqPanel.classList.contains('expanded'))return;const room=card.getBoundingClientRect().left-lqPanel.getBoundingClientRect().left-12;lqPanel.style.maxWidth=Math.max(285,room)+'px';});   // không đè lên phiếu
 }
 function lqMinuteMissing(C,minute){   // bình nào chưa ghi số của phút này vào phiếu
  const id=LQ_SHEET[C.key];
@@ -4754,7 +4754,7 @@ function lqRunToggle(){
  }
  if(C.key==='tn2a'&&q.mounted&&q.connected&&q.warm>=180&&C.s.hours<2){C.emit({warn:'Chiếu đèn bình 2 đủ 2 giờ rồi mới bắt đầu đo.'});return;}
  if(!q.running&&!q.awaiting&&q.mounted&&q.connected&&q.warm>=180&&C.s.measSeconds!==300){C.emit({warn:'Đặt đồng hồ về 00:05:00 (5 phút) trước khi bắt đầu đo.'});return;}
- if(lqCanRun(C,q)){if(!q.running&&C.key==='tn2a')C.s.litAtMeasure.fill(C.s.hours);q.running=!q.running;}
+ if(lqCanRun(C,q)){if(!q.running&&C.key==='tn2a')C.s.litAtMeasure.fill(C.s.hours);q.running=!q.running;if(q.running&&!q.elapsed)lqPanel.classList.add('expanded');}   // bắt đầu đo: mở rộng màn hình LabQuest (đồ thị + số đo từng bình); bấm ⤢ để thu lại
 }
 function lqSamplesOK(C,warn){   // mẫu đã chuẩn bị xong chưa
  const bad=()=>{if(warn)C.emit({warn:warn});return false;};
@@ -4849,7 +4849,7 @@ function lqTick(now){
  const q=lqState(C);if(q.records!==C.s.records){q.awaiting=0;q.mounted=false;q.connected=false;q.assign.fill(-1);q.running=false;q.samples=[];q.elapsed=0;q.warm=0;q.records=C.s.records;C.L.corks.forEach(c=>c.visible=true);}
  // No duplicate bench clocks: preparation timers remain available in the lesson controls.
  lqHideRoot=true;if(labTimerRoot)labTimerRoot.visible=false;
- if(lqAutoExp&&document.getElementById('p3Modal').hidden){lqAutoExp=false;lqPanel.classList.remove('expanded');lqPanel.style.maxWidth='';}
+ if(document.getElementById('p3Modal').hidden){if(lqAutoExp){lqAutoExp=false;lqPanel.classList.remove('expanded');}if(lqPanel.style.maxWidth)lqPanel.style.maxWidth='';}   // phiếu đóng: trả lại bề ngang màn hình LabQuest
  for(const t of [C.L.lightTimer,C.L.thirdTimer])if(t)t.visible=true;
  if(C.key==='tn2b'){[C.L.lightTimer,C.L.thirdTimer].forEach((t,i)=>{if(!t||t.userData.shifted2b)return;t.userData.shifted2b=true;const dx=TN2B_TIMER_SHIFT[0],dz=TN2B_TIMER_SHIFT[1]+(i===0?TN2B_TIMER_SHIFT[2]:0);t.position.x+=dx;t.position.z+=dz;if(t.userData.home){t.userData.home.x+=dx;t.userData.home.z+=dz;}dirty=true;});}   // kéo hai đồng hồ ngâm vào khung nhìn
  if(C.key==='tn2c'&&C.L.lightTimer&&!C.L.lightTimer.userData.atRoot&&labTimerRoot){const t=C.L.lightTimer,r=labTimerRoot.position;const DX=r.x+TN2C_CLOCK_AT[0],DZ=r.z+TN2C_CLOCK_AT[1];t.position.x=DX;t.position.z=DZ;if(t.userData.home){t.userData.home.x=DX;t.userData.home.z=DZ;}t.userData.atRoot=true;updateMeasTimer();dirty=true;}
