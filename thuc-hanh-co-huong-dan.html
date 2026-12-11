@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Thực hành có hướng dẫn – Thí nghiệm về hô hấp ở thực vật | YooBook</title>
+<title>Thực hành có hướng dẫn | KHTN 7 – Bài 27 | YooBook</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -443,6 +443,8 @@ button:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid #2B7FD
 @media(max-width:620px){.lab-timer-toggle{left:8px;top:54px;padding:7px 10px}.lab-timer-panel{left:8px;bottom:8px;max-height:calc(100% - 12px);overflow:auto;width:255px;padding:10px}.lab-timer-time{font-size:24px}.lab-timer-panel p{font-size:10px}}
 
 
+.src-link{border:0;background:none;padding:2px 4px;margin-left:2px;min-height:28px;font:600 12px Roboto,system-ui,sans-serif;color:var(--brand,#195856);text-decoration:underline;cursor:pointer}
+.src-list{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;line-height:1.5;color:var(--y-ink)}
 /* ---------- Sửa màn hẹp (11/12/2026) ---------- */
 /* Phiếu bước 3: bảng 3 cột chuyển xếp dọc khi vùng phiếu hẹp, để ô số từng phút đủ rộng */
 .mini-in{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -578,6 +580,8 @@ let fake=8;
 const fakeTimer=setInterval(()=>{ fake=Math.min(92,fake+Math.random()*14); $('introBar').style.width=fake+'%'; },260);
 window.addEventListener('bench3d-ready',()=>setReady(true));   // chỉ coi là sẵn sàng khi TOÀN BỘ dụng cụ 3D (Bước 1) đã tải và dựng xong
 setTimeout(()=>{ if(!ready) setReady(!!window.bellModel); },20000);   // lưới an toàn: mạng quá chậm/lỗi thì vẫn mở được trang sau 20 giây, không kẹt mãi màn hình giới thiệu
+window.__lesson={goTo:n=>go(n)};   // kiểm tra: __lesson.goTo(n) hoặc ?step=n (n = 0 chuẩn bị · 1 tiến hành · 2 phiếu)
+$('btnExplore').addEventListener('click',()=>{ const n=+new URLSearchParams(location.search).get('step'); if(n>0&&n<3) setTimeout(()=>go(n),600); });
 $('btnExplore').onclick=()=>{ $('introLoader').classList.add('hide'); setTimeout(()=>$('introLoader').remove(),550); voiceReady=true; voiceKey=''; voiceQueue=[]; };
 
 /* ---------------- dụng cụ (khớp bảng Dụng cụ / Hoá chất) · p = điểm neo trên mô hình 3D ---------------- */
@@ -745,7 +749,43 @@ function openTip(n){
   speak(`${it.name}. ${partCard.querySelector('.pc-desc').textContent}`);
 }
 function closeTip(){ pinOn=0; partCard.classList.remove('show'); layoutPins(); }
-/* Tờ hướng dẫn thí nghiệm (dụng cụ 14): các bước thực hành theo sách giáo khoa, lấy từ chính nội dung từng thí nghiệm / phương án */
+/* Nguồn và giả định mô phỏng (theo Điều 4, QĐ 2915: ghi rõ nguồn học liệu). Sửa danh sách ở đây khi có thông tin chính xác hơn. */
+const SOURCES={
+  refs:[
+    'Bộ Giáo dục và Đào tạo (2018). Chương trình giáo dục phổ thông môn Khoa học tự nhiên (ban hành kèm Thông tư 32/2018/TT-BGDĐT).',
+    'Khoa học tự nhiên 7 – Kết nối tri thức với cuộc sống. NXB Giáo dục Việt Nam.',
+    'Quy trình ba thí nghiệm và mẫu Phiếu số 3: tài liệu thực hành «Chủ đề 10 – Thí nghiệm về hô hấp ở thực vật».'
+  ],
+  assets:[
+    'Mô hình 3D dụng cụ và mẫu vật: thư viện mô hình 3D của YooLife / Yootek (3d-cdn.yoolife.com.vn).',
+    'Máy LabQuest 3 và cảm biến khí CO₂ Go Direct: mô phỏng theo thiết bị của Vernier Software & Technology; màn hình máy trong bài được vẽ lại, không phải phần mềm của hãng.',
+    'Thư viện đồ hoạ three.js (giấy phép MIT) · phông chữ Roboto (Google Fonts).'
+  ],
+  model:[
+    'Nồng độ CO₂ ban đầu trong bình bằng mức không khí, khoảng 420 ppm.',
+    'Trong 5 phút đo, CO₂ tăng gần tuyến tính: tốc độ tăng tỉ lệ với khối lượng hạt và tỉ lệ nghịch với thể tích khí trong bình; số đọc có dao động nhỏ như máy thật.',
+    'Hệ số hô hấp được ước lượng để số đo có độ lớn gần máy đo thật (khoảng 110 ppm/phút với 25 g hạt nảy mầm trong bình 250 ml); chưa hiệu chuẩn bằng số liệu đo thực nghiệm.',
+    'Ánh sáng: hạt nảy mầm chưa có lá, đèn LED nguội không làm nóng bình, nên mô hình giả định ánh sáng không làm đổi tốc độ hô hấp.',
+    'Độ ẩm: hạt ngâm rồi gạn nước hô hấp mạnh nhất; hạt ngập nước thiếu O₂ và một phần CO₂ tan vào nước nên cảm biến khí đo được ít hơn; hạt khô hô hấp rất yếu.',
+    'Nồng độ CO₂: que diêm cháy trong bình làm CO₂ ban đầu cao; mô hình giả định khi CO₂ cao, hạt hô hấp chậm hơn.',
+    'Nhiệt độ và độ ẩm không khí hiển thị trên máy đo là giá trị minh hoạ. Thời gian ngâm, chiếu sáng có thể tua nhanh.'
+  ]
+};
+function openSources(){
+  const md=$('p3Modal'); delete md.dataset.recording;
+  const list=a=>`<ul class="src-list">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  md.innerHTML=`<div class="modal-card guide" role="dialog" aria-modal="true" aria-labelledby="srcT">
+    <span class="sec-k">Thông tin học liệu</span>
+    <h2 id="srcT">Nguồn và giả định mô phỏng</h2>
+    <section class="guide-sec"><h3>Số liệu mô phỏng được tạo thế nào</h3>${list(SOURCES.model)}</section>
+    <section class="guide-sec"><h3>Tài liệu tham khảo</h3>${list(SOURCES.refs)}</section>
+    <section class="guide-sec"><h3>Mô hình, thiết bị và công cụ</h3>${list(SOURCES.assets)}</section>
+    <div class="modal-act"><button type="button" class="btn" id="srcClose">Đóng</button></div>
+  </div>`;
+  md.hidden=false; md.querySelector('.modal-card').scrollTop=0; $('srcClose').focus({preventScroll:true});
+  $('srcClose').onclick=()=>{ md.hidden=true; };
+}
+/* Tờ hướng dẫn thí nghiệm (dụng cụ 12): các bước thực hành lấy từ chính nội dung từng thí nghiệm */
 function openGuide(){
   const md=$('p3Modal'); delete md.dataset.recording;
   const sec=(head,list)=>`<section class="guide-sec"><h3>${head}</h3>${list}</section>`;
@@ -795,11 +835,13 @@ function renderStep0(){
   const c=seen.size,N=EQUIPMENT.length;
   setPanel(`<div class="panel-k">Giới thiệu</div>
     <div class="panel-x">Hạt nảy mầm cũng <span class="b">hô hấp</span>: hút khí O₂ và thải khí <span class="b">CO₂</span>. Em dùng <span class="b">cảm biến CO₂</span> và máy <span class="b">LabQuest</span> để đo lượng khí này qua ba thí nghiệm:
-      <div style="margin-top:6px;display:grid;gap:3px"><div>• <span class="b">Ánh sáng</span> có làm thay đổi hô hấp của hạt không?</div><div>• <span class="b">Độ ẩm</span>: hạt khô, hạt ngâm nước và hạt ngập nước khác nhau thế nào?</div><div>• <span class="b">Nồng độ CO₂</span>: khi CO₂ có sẵn nhiều, hạt hô hấp ra sao?</div></div></div>
+      <div style="margin-top:6px;display:grid;gap:3px"><div>• <span class="b">Ánh sáng</span> có làm thay đổi hô hấp của hạt không?</div><div>• <span class="b">Độ ẩm</span>: hạt khô, hạt ngâm nước và hạt ngập nước khác nhau thế nào?</div><div>• <span class="b">Nồng độ CO₂</span>: khi CO₂ có sẵn nhiều, hạt hô hấp ra sao?</div></div>
+      <div style="margin-top:8px;font-size:12px;color:var(--y-mute)">Số đo trên máy là <span class="b">số liệu mô phỏng</span>. <button type="button" class="src-link" id="srcOpen">ⓘ Nguồn và giả định</button></div></div>
     <div class="panel-k" style="margin-top:10px">Nhiệm vụ</div>
     <div class="panel-t">Em có thể quan sát các <span class="b">dụng cụ, mẫu vật</span> trên bàn: bấm vào <span class="b">chấm số</span> để xem ghi chú, hoặc bắt đầu thí nghiệm ngay.</div>
     <div class="panel-x"><div class="meter" aria-label="Đã xem ${c}/${N}">${EQUIPMENT.map(e=>`<i class="${seen.has(e.n)?'on':''}"></i>`).join('')}<b>${c}/${N}</b></div></div>`);
   setActions([{label:`Sang bước 2: Tiến hành thí nghiệm ${ICON.next}`,onClick:()=>go(1)}]);
+  $('srcOpen').onclick=openSources;
   layoutPins();
 }
 
@@ -1049,8 +1091,8 @@ function renderBench(key,exi,sheet,name){
     if(!s.playing&&!s.awaiting&&!s.minutes&&!s.records[s.probeAt]) acts.push({alt:true,label:'Kiểm tra độ kín',onClick:()=>B.checkSeal()});
   }
   if(parallelLight&&!s.lamp&&s.hours<2) acts.push({alt:true,disabled:s.busy,label:'Bật đèn bình 2',onClick:()=>B.toggleLamp()});
-  if((key==='tn2a'||key==='tn2b'||key==='tn2c')&&s.goals[cur]?.k==='clock5') acts.push({alt:true,label:'⏱ Đặt đồng hồ 5 phút',onClick:()=>B.setClock5()});
-  if((key==='tn2a'||key==='tn2b')&&s.goals[cur]?.k==='clock'&&!s.timing&&!s.hours) acts.push({alt:true,label:'⏱ Đặt đồng hồ 2 giờ',onClick:()=>B.setClock2h()});
+  if((key==='tn2a'||key==='tn2b'||key==='tn2c')&&s.goals[cur]?.k==='clock5') acts.push({alt:true,label:'⏱ Đặt 5 phút',onClick:()=>B.setClock5()});
+  if((key==='tn2a'||key==='tn2b')&&s.goals[cur]?.k==='clock'&&!s.timing&&!s.hours) acts.push({alt:true,label:'⏱ Đặt 2 giờ',onClick:()=>B.setClock2h()});
   if(key!=='tn2b'&&s.canTime&&(!measuring||parallelLight)){
     const label=parallelLight
       ?(s.timing?'Tạm dừng chiếu sáng':s.hours?'Tiếp tục chiếu sáng':'Bắt đầu đếm cho bình 2')
@@ -1115,9 +1157,9 @@ function updateDeltas(){
   document.querySelectorAll('[data-delta]').forEach(el=>el.textContent=deltaText(co2Delta(el.dataset.delta,P3_MINS)));
 }
 const ta=(key,ph,cls='',label='')=>`<textarea class="${cls}" data-key="${key}" placeholder="${ph}"${label?` aria-label="${label}"`:''}></textarea>`;
-// phiếu số 3 (SGK): học sinh tự viết nồng độ CO₂ tăng hay giảm (không chọn sẵn)
+// phiếu số 3: học sinh tự viết nồng độ CO₂ tăng hay giảm (không chọn sẵn)
 const trend=(key,label)=>`<textarea class="short trend" data-key="${key}" placeholder="Tăng hay giảm?" aria-label="${label}"></textarea>`;
-/* bảng Phiếu số 3 theo mẫu SGK: Điều kiện khảo sát · Nồng độ CO₂ (tăng hay giảm) · Đồ thị minh hoạ.
+/* bảng Phiếu số 3 theo mẫu phiếu in: Điều kiện khảo sát · Nồng độ CO₂ (tăng hay giảm) · Đồ thị minh hoạ.
    Ô đồ thị: em ghi số đọc 5 phút của bình đó, đồ thị nhỏ tự vẽ theo số đã ghi. */
 function trendTable(id,rows){
   return `<table class="sheet-table stack p3"><thead><tr><th scope="col">Điều kiện khảo sát</th><th scope="col">Nồng độ CO₂ (tăng hay giảm)</th><th scope="col">Đồ thị minh hoạ</th></tr></thead><tbody>
