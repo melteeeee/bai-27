@@ -142,6 +142,10 @@ button:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid #2B7FD
 .panel-x{font-size:12px;line-height:1.45;color:var(--y-ink2)}
 .panel-x:empty{display:none}
 .guided-next{padding:10px 12px;border:1px solid #b9d685;border-radius:11px;background:#f3f9e7;color:var(--y-ink);font-size:13px;line-height:1.45}
+.steps .panel:has(> .goals){overflow-y:auto}   /* bước 2: thanh a/b/c, Nhiệm vụ, khung thao tác và các nút đứng yên — chỉ danh sách bước cuộn; màn quá thấp thì cả bảng cuộn để không mất nút / gợi ý */
+.steps .panel:has(> .goals) > :not(.goals){flex-shrink:0}
+.steps .panel > .goals{flex:1 1 auto;min-height:72px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.steps .panel > .goals > li{flex-shrink:0}   /* danh sách bị giới hạn chiều cao: không bóp dòng (chữ nhiều dòng bị cắt), để cuộn */
 .guided-next b{display:block;margin-bottom:3px;color:#426b0d;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
 .goals{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
 .goals li{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 8px;border-radius:10px;font-size:13px;line-height:1.3;color:var(--y-mute)}
@@ -382,8 +386,8 @@ button:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid #2B7FD
   .action-bar .btn{min-height:36px;padding:6px 14px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-.pa2-tags .tag{max-width:170px;white-space:normal;text-align:center;line-height:1.35}
-@media(max-width:620px){.pa2-tags .tag{max-width:125px;font-size:11px}}
+.bench-tags .tag{max-width:170px;white-space:normal;text-align:center;line-height:1.35}
+@media(max-width:620px){.bench-tags .tag{max-width:125px;font-size:11px}}
 
 /* ---------- Thẻ hướng dẫn kiểu template (máy tính): treo ngay dưới nút bước đang mở, liền khối với nút ---------- */
 @media (min-width:621px){
@@ -438,6 +442,29 @@ button:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid #2B7FD
 .lab-timer-panel[hidden]{display:none}.lab-timer-head{display:flex;justify-content:space-between;align-items:center;font-size:14px}.lab-timer-panel button{cursor:pointer;border:1px solid #dce6e4;border-radius:8px;padding:7px 9px;background:#eef5f3;color:#10302e;font:600 12px Roboto,system-ui}.lab-timer-panel button:disabled{opacity:.45;cursor:default}.lab-timer-head button{padding:3px 8px}.lab-timer-time{font:700 29px/1.5 monospace;color:#145a4d;text-align:center;letter-spacing:2px}.lab-timer-panel p{font-size:11px;margin:5px 0;line-height:1.5}.lab-timer-fields{display:flex;gap:7px;margin:9px 0}.lab-timer-fields label{display:flex;flex-direction:column;gap:3px;font-size:11px;flex:1;min-width:0}.lab-timer-fields input{width:100%;min-width:0;padding:6px;border:1px solid #bdcfca;border-radius:6px}.lab-timer-panel select{width:100%;border:1px solid #bdcfca;border-radius:6px;padding:7px;background:#fff}.lab-timer-actions{display:flex;gap:5px;margin-top:8px}.lab-timer-actions button{flex:1}.lab-timer-actions .primary{background:#0e5a55;color:white}.lab-timer-status{min-height:17px}.lab-timer-panel .lab-timer-error{color:#b3261e}.lab-timer-focus{width:100%;margin-top:8px}.frame:has(.modal:not([hidden])) :is(.lab-timer-panel,.lab-timer-toggle),.frame:has(.sheet-wrap.show) :is(.lab-timer-panel,.lab-timer-toggle){display:none}
 @media(max-width:620px){.lab-timer-toggle{left:8px;top:54px;padding:7px 10px}.lab-timer-panel{left:8px;bottom:8px;max-height:calc(100% - 12px);overflow:auto;width:255px;padding:10px}.lab-timer-time{font-size:24px}.lab-timer-panel p{font-size:10px}}
 
+
+/* ---------- Sửa màn hẹp (11/12/2026) ---------- */
+/* Phiếu bước 3: bảng 3 cột chuyển xếp dọc khi vùng phiếu hẹp, để ô số từng phút đủ rộng */
+.mini-in{grid-template-columns:repeat(5,minmax(0,1fr))}
+.sheet-main{container-type:inline-size;width:100%}   /* width: giữ bề rộng khi bố cục xếp dọc (điện thoại) */
+@container (max-width:720px){
+  .sheet-table.p3,.sheet-table.p3 tbody,.sheet-table.p3 tr,.sheet-table.p3 th,.sheet-table.p3 td{display:block;width:auto!important;border:0;padding:0;background:none}
+  .sheet-table.p3 thead{display:none}
+  .sheet-table.p3 tr{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--y-line)}
+  .sheet-table.p3 td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--y-mute);margin-bottom:4px}
+  .sheet-table.p3 .mini-in input{height:38px;font-size:14px}
+}
+/* máy tính bảng dọc: menu bước sang trái ở bước Phiếu, không đè lên phiếu */
+@media (min-width:621px){.frame:has(.stage[data-step="2"]) .steps{left:16px;right:auto}}
+@media (min-width:621px) and (max-width:900px){.sheet-wrap{--aw:250px}.sheet-paper{padding:20px}.sheet-head h2{font-size:22px}}
+/* điện thoại: tiêu đề xuống hàng thứ hai, ẩn nhãn môn để không bị ép dọc */
+@media (max-width:620px){
+  .topbar{flex-wrap:wrap;row-gap:2px}
+  .topbar .badge{display:none}
+  .topbar .modeSeg{margin-left:auto}
+  .topbar .titles{order:9;flex:1 1 100%;min-width:0}
+  .titles h1.sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
 </style>
 </head>
 <body>
@@ -505,7 +532,7 @@ button:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid #2B7FD
       <div class="cam-hint" aria-hidden="true">Kéo nền để xoay · Chuột phải để dịch · Cuộn để phóng to · Nháy đúp về góc chuẩn</div>
     </div>
     <div class="dock"><div class="panel" id="panel" aria-live="polite"></div></div>
-    <div class="modal" id="p1Modal" hidden></div>
+    <div class="modal" id="p3Modal" hidden></div>
     <div class="part-card" id="partCard" aria-live="polite"></div>
     <div class="action-bar" id="actionBar" role="group" aria-label="Thao tác"></div>
     <div class="sheet-wrap" id="sheet" aria-label="Phiếu thực hành"></div>
@@ -571,21 +598,7 @@ const EQUIPMENT=[
 ];
 const eqOf=n=>EQUIPMENT.find(e=>e.n===n);
 
-/* ---------------- quy trình (TN1 & TN2, theo SGK) ---------------- */
-const TN1_PA1=[
- {tag:'Bước 1',focus:3,text:'Chuẩn bị hai bình tam giác chứa 50 ml nước vôi trong, đánh số lần lượt là bình 1 và bình 2.'},
- {tag:'Bước 2',focus:9,text:'Cho hạt nảy mầm vào túi vải rồi đặt vào bình 1 sao cho đáy túi không chạm mặt nước vôi trong, đậy chặt bằng nút cao su đảm bảo kín khí. Bình 2 tiến hành tương tự nhưng túi vải không cho hạt (đối chứng).'},
- {tag:'Bước 3',focus:10,text:'Quan sát sự thay đổi của nước vôi trong ở hai bình sau 1 – 2 giờ.'},
- {tag:'Bước 4',focus:0,sheet:1,text:'Hoàn thiện Phiếu số 1.'},
-];
-const TN1_PA2=[
- {tag:'Bước 1',focus:6,text:'Lấy hai đĩa pêtri: đĩa 1 đựng hạt đậu xanh khô; đĩa 2 đựng hạt đậu xanh được làm ẩm (đặt giấy thấm/bông lên đĩa, rải hạt rồi thêm 20 – 25 ml nước).'},
- {tag:'Bước 2',focus:6,text:'Để hạt ở nhiệt độ phòng trong 2 – 3 ngày, duy trì điều kiện độ ẩm như bước 1 ở hai đĩa.'},
- {tag:'Bước 3',focus:12,text:'So sánh tỉ lệ nảy mầm của hai đĩa sau 2 – 3 ngày.'},
- {tag:'Bước 4',focus:5,text:'Lấy các hạt nảy mầm cho vào bình tam giác 250 ml và dùng cảm biến CO₂ để đo nồng độ CO₂ có trong bình.'},
- {tag:'Bước 5',focus:5,text:'Đo trong 5 phút và ghi lại kết quả sau mỗi phút của hạt nảy mầm.'},
- {tag:'Bước 6',focus:0,sheet:2,text:'Hoàn thiện Phiếu số 2.'},
-];
+/* ---------------- quy trình thí nghiệm a, b, c ---------------- */
 const TN2_A=[
  {tag:'Bước 1',focus:3,text:'Chuẩn bị hai bình tam giác chứa cùng lượng hạt đỗ xanh nảy mầm, dán nhãn lần lượt là bình 1 và bình 2.'},
  {tag:'Bước 2',focus:5,text:'Che sáng bình 1: kéo chụp che sáng phủ lên bình. Bấm Lắp tất cả đầu dò trên LabQuest để gắn mỗi bình một đầu dò CO₂, rồi bật nguồn và kết nối đầu dò với LabQuest (đèn Bluetooth nhấp nháy xanh).'},
@@ -674,6 +687,15 @@ function layoutGuide(){
 function target2D(){
   if(step!==1) return null;
   const B=['tn2a','tn2b','tn2c'][ex],m=model(),st=m&&m[B]&&m[B].state&&m[B].state();if(!st||st.busy) return null;
+  const pending=window.labQuest?.pendingReading?.();
+  if(pending){
+    if(pending.missing>=0){
+      const modal=document.getElementById('p3Modal');
+      if(modal&&!modal.hidden)return modal.querySelector(`[data-key="p3${pending.sheet}-b${pending.missing+1}-min-${pending.minute}"]`);
+      return document.querySelector('#labquestPanel [data-lq="sheet"]');
+    }
+    return document.querySelector('#labquestPanel [data-lq="run"]');
+  }
   const n=st.next,g=(st.goals||[]).find(x=>!x.done);
   if(n&&n.click==='lqrun') return document.querySelector('#labquestPanel [data-lq="run"]');
   if(n&&n.click==='lqconnect') return document.querySelector('#labquestPanel [data-lq="connect"]');
@@ -725,7 +747,7 @@ function openTip(n){
 function closeTip(){ pinOn=0; partCard.classList.remove('show'); layoutPins(); }
 /* Tờ hướng dẫn thí nghiệm (dụng cụ 14): các bước thực hành theo sách giáo khoa, lấy từ chính nội dung từng thí nghiệm / phương án */
 function openGuide(){
-  const md=$('p1Modal'); delete md.dataset.recording;
+  const md=$('p3Modal'); delete md.dataset.recording;
   const sec=(head,list)=>`<section class="guide-sec"><h3>${head}</h3>${list}</section>`;
   const part=E=>`<div class="guide-part"><h4>${E.full}${E.grp===1?'':` · ${E.title}`}</h4><ol>${E.steps.map(s=>`<li><span class="b">${s.tag}.</span> ${s.text}</li>`).join('')}</ol>${E.note?`<p class="guide-note">${E.note}</p>`:''}</div>`;
   md.innerHTML=`<div class="modal-card guide" role="dialog" aria-modal="true" aria-labelledby="guideT">
@@ -782,20 +804,6 @@ function renderStep0(){
 }
 
 /* Bước 2 · tiến hành */
-/* ---------- Thí nghiệm 1 · Phương án 1: học sinh thao tác trên bàn 3D ---------- */
-const GRAB_TARGET=window.GRAB_TARGET=6;   // số hạt cần gắp lần lượt bằng nhíp vào túi vải 1 (module 3D đọc lại qua window)
-const PA1_TEXT={
-  seed:{b:2,ttl:'Cho hạt nảy mầm vào túi vải',gd:`Hai bình tam giác đã có sẵn <span class="b">50 ml nước vôi trong</span> (bước 1) — rê chuột hoặc chạm vào dụng cụ để xem tên. Kéo <span class="b">nhíp gắp</span> tới <span class="b">đĩa hạt đậu xanh nảy mầm</span> rồi thả tay: nhíp sẽ tự gắp lần lượt ${GRAB_TARGET} hạt bỏ vào <span class="b">túi vải 1</span>.`,how:'drag'},
-  open1:{b:2,ttl:'Mở nút cao su bình 1',gd:'Kéo <span class="b">nút cao su</span> của bình 1 nhấc ra, đặt xuống bàn.',how:'drag'},
-  bag1:{b:2,ttl:'Đặt túi hạt vào bình 1',gd:'Kéo <span class="b">túi vải có hạt</span> tới miệng <span class="b">bình 1</span> rồi thả tay. Túi được treo sao cho đáy túi <span class="b">không chạm</span> mặt nước vôi trong.',how:'drag'},
-  close1:{b:2,ttl:'Đậy kín bình 1',gd:'Kéo <span class="b">nút cao su</span> trên bàn đặt lại vào miệng bình 1, đảm bảo <span class="b">kín khí</span>.',how:'drag'},
-  open2:{b:2,ttl:'Bình 2 (đối chứng) · mở nút',gd:'Bình 2 làm tương tự nhưng túi vải <span class="b">không có hạt</span>. Kéo <span class="b">nút cao su</span> của bình 2 nhấc ra, đặt xuống bàn.',how:'drag'},
-  bag2:{b:2,ttl:'Bình 2 · đặt túi rỗng',gd:'Kéo <span class="b">túi vải rỗng</span> tới miệng <span class="b">bình 2</span> rồi thả tay.',how:'drag'},
-  close2:{b:2,ttl:'Bình 2 · đậy kín',gd:'Kéo <span class="b">nút cao su</span> trên bàn đặt lại vào miệng bình 2.',how:'drag'},
-  wait:{b:3,ttl:'Quan sát sau 1 – 2 giờ',gd:'Bấm <span class="b">Tua nhanh</span> để thời gian trôi nhanh, quan sát sự thay đổi của nước vôi trong ở hai bình.',how:'clock'},
-  sheet:{b:4,ttl:'Hoàn thiện Phiếu số 1',gd:'Ghi hiện tượng, giải thích và kết luận vào phiếu rồi bấm <span class="b">Nộp phiếu</span>.',how:'sheet'},
-};
-const HOW={click:svg('<path d="M9 9V4.5a1.5 1.5 0 0 1 3 0V12l3.5-1a2 2 0 0 1 2.4 1.6l.6 4.4a4 4 0 0 1-4 4.5h-2.7a4 4 0 0 1-3.2-1.6L5 15.5"/>')+'Bấm vào vật có vòng sáng',drag:ICON.pin+'Nhấn giữ, kéo tới vòng sáng thứ hai',clock:'⏱ Thời gian trên bàn chạy nhanh',sheet:ICON.doc+'Phiếu số 1'};
 /* Đồng hồ tua nhanh (theo mẫu bài tinh bột): mặt đồng hồ có kim, dòng chính, dòng phụ và thanh tiến trình.
    o={h:giờ đã trôi,total:tổng giờ,unit:'h'|'d'|'m',note:việc đang chờ} — unit 'm' tính h theo phút (kim dài quay 1 vòng/phút). */
 let clockTickT=0,clockTickH=-1,clockTickOn=false;
@@ -845,111 +853,9 @@ function sfx(kind){
 window.sfx=sfx;
 function toast(text,warn){ sfx(warn?'warn':/^✓/.test(text)?'ok':''); const t=$('toast'); t.textContent=text; t.classList.toggle('warn',!!warn); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
 /* nút trong bảng: tua 2 giờ (bấm lúc nào cũng được) · mở phiếu số 1 khi đã chờ từ 1 giờ */
-function renderPA1Actions(st){
-  const box=$('pa1Btns'); if(!box) return;
-  const acts=[],cur=st.goals.findIndex(g=>!g.done);
-  if(st.hours<2) acts.push({alt:cur!==3,label:st.playing?'⏸ Tạm dừng':st.hours>0?'▶ Tua tiếp':'Tua nhanh 2 giờ',onClick:()=>model().pa1.play(!model().pa1.state().playing)});
-  if(st.hours>=1) acts.push({label:`${ICON.doc} Mở phiếu số 1`,onClick:()=>{ model().pa1.play(false); openP1(); }});
-  const sig=acts.map(a=>a.label+a.alt).join('|'); if(box.dataset.sig===sig) return; box.dataset.sig=sig;
-  panelActs(box,acts);
-}
-function renderPA1(){
-  const m=model();
-  const grpBtns=['Thí nghiệm 1','Thí nghiệm 2'].map((t,g)=>`<button type="button" data-g="${g}" aria-pressed="${g===0}">${t}</button>`).join('');
-  const subBtns=EXPS.map((x,i)=>x.grp===0?`<button type="button" data-x="${i}" aria-pressed="${i===0}">${x.label}</button>`:'').join('');
-  const head=`<div class="xseg" role="group" aria-label="Chọn thí nghiệm">${grpBtns}</div><div class="xseg sub" role="group" aria-label="Chọn phương án">${subBtns}</div>`;
-  if(!m||!m.pa1||!m.pa1.enter()){ setPanel(head+`<div class="panel-t"><div class="gd">Đang tải dụng cụ thí nghiệm…</div></div>`); setActions([]); bindExpTabs(); return; }
-  const st=m.pa1.state(),cur=st.goals.findIndex(g=>!g.done);
-  // danh sách mục tiêu tự đánh dấu theo trạng thái bàn; làm theo thứ tự nào cũng được
-  const goals=st.goals.map((g,i)=>`<li class="${g.done?'done':i===cur?'now':''}${g.bad?' bad':''}"><span class="gk">${g.done&&!g.bad?'✓':g.bad?'!':i+1}</span><span class="gt">${g.t}${g.bad?`<small>${g.bad}</small>`:''}</span>${i===cur&&st.quick?'<button type="button" class="quick-act" id="pQuick" data-track="quick_p1" title="Làm nhanh việc này">⚡ Làm nhanh</button>':''}</li>`).join('');
-  setPanel(head+`
-    <div class="trow"><span class="panel-k">NHIỆM VỤ</span><button type="button" class="back" id="pRestart" data-track="reset_p1" aria-label="Làm lại phương án 1" title="Làm lại phương án 1">${ICON.reset}</button></div>
-    <ol class="goals">${goals}</ol>
-    <div class="pbtns" id="pa1Btns"></div>
-    <div class="panel-x"><span class="hint">${ICON.pin}Kéo nhíp, túi vải, nút cao su · bấm bình để mở / đậy</span></div>`);
-  bindExpTabs();
-  $('pRestart').onclick=()=>{ if(confirm('Làm lại phương án 1 từ đầu?')){ m.pa1.restart(); renderPA1(); } };
-  if($('pQuick')) $('pQuick').onclick=()=>m.pa1.quick();
-  setActions([]); renderPA1Actions(st); updateClock();
-  // chờ đủ 2 giờ thì phiếu số 1 tự bật lên một lần
-  const md=$('p1Modal'); if(st.hours<2) delete md.dataset.auto; else if(!md.dataset.auto){ md.dataset.auto='1'; openP1(); }
-  closeTipSilently(); speak();
-}
 function bindExpTabs(){
-  panel.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ const g=+b.dataset.g; if(EXPS[ex].grp!==g){ ex=EXPS.findIndex(x=>x.grp===g); si=0; renderStep1(); } });
   panel.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ ex=+b.dataset.x; si=0; renderStep1(); });
 }
-function onPA1Change(msg){
-  if(msg&&msg.clock){ updateClock(); return; }
-  if(msg&&msg.ok) toast('✓ '+msg.ok);
-  if(msg&&msg.warn) toast(msg.warn,true);
-  if(step===1&&ex===0) renderPA1();
-}
-/* Phiếu số 1 bật lên trên bàn thí nghiệm; nộp xong chuyển sang phương án 2. Dữ liệu dùng chung với Mục 3. */
-/* phiếu số 1: vai trò từng bình theo túi học sinh đã treo (mặc định: bình 1 có hạt) */
-function p1Label(k){ const r=model()?.pa1?.state?.().rowLabels?.[k]; return r||(k?'Túi rỗng (đối chứng)':'Có hạt nảy mầm'); }
-const P1_KEYS=['p1-b1-ht','p1-b1-gt','p1-b2-ht','p1-b2-gt','p1-kl'];
-function openP1(){if(window.YBTrack)YBTrack.track('sheet_open',{sheet:'p1'});
-  const md=$('p1Modal'); delete md.dataset.recording;
-  md.innerHTML=`<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="p1T">
-    <span class="sec-k">Phiếu số 1</span>
-    <h2 id="p1T">Chứng minh hô hấp ở hạt nảy mầm thải khí carbon dioxide</h2>
-    <p class="lead">Sau 2 giờ, em quan sát nước vôi trong ở hai bình và hoàn thành bảng.</p>
-    <table class="sheet-table stack"><thead><tr><th scope="col">Bình</th><th scope="col">Hiện tượng</th><th scope="col">Giải thích</th></tr></thead><tbody>
-      <tr><th scope="row">Bình 1<small>${p1Label(0)}</small></th><td data-l="Hiện tượng">${ta('p1-b1-ht','Nước vôi…','short','Bình 1 — Hiện tượng')}</td><td data-l="Giải thích">${ta('p1-b1-gt','Vì sao?','short','Bình 1 — Giải thích')}</td></tr>
-      <tr><th scope="row">Bình 2<small>${p1Label(1)}</small></th><td data-l="Hiện tượng">${ta('p1-b2-ht','Nước vôi…','short','Bình 2 — Hiện tượng')}</td><td data-l="Giải thích">${ta('p1-b2-gt','Vì sao?','short','Bình 2 — Giải thích')}</td></tr>
-    </tbody></table>
-    <label class="fld">Kết luận${ta('p1-kl','Hạt nảy mầm có hô hấp và thải ra khí…','short')}</label>
-    <p class="modal-msg" id="p1Msg" role="alert"></p>
-    <div class="modal-act"><button type="button" class="btn alt" id="p1Back">Quan sát lại</button><button type="button" class="btn" id="p1Submit" data-track="submit_p1">Nộp phiếu ${ICON.next}</button></div>
-  </div>`;
-  md.hidden=false; wireFields(md);
-  md.querySelector('textarea').focus();
-  $('p1Back').onclick=()=>{ md.hidden=true; };
-  $('p1Submit').onclick=()=>{
-    const miss=P1_KEYS.filter(k=>!String(getVal(k,'')).trim());
-    md.querySelectorAll('textarea').forEach(t=>t.classList.toggle('miss',miss.includes(t.dataset.key)));
-    if(miss.length){ $('p1Msg').textContent='Em hãy điền đủ hiện tượng, giải thích của hai bình và kết luận trước khi nộp.'; md.querySelector('textarea.miss').focus(); return; }
-    setVal('p1-submitted',new Date().toLocaleString('vi-VN'));
-    md.hidden=true; delete md.dataset.auto;
-    toast('✓ Đã nộp phiếu số 1 · chuyển sang phương án 2');
-    ex=1; si=0; renderStep1();
-  };
-}
-/* Phiếu số 2 bật lên ngay trên bàn khi đang đo (phương án 2): số đọc đã ghi điền sẵn vào bảng, em sửa / nhận xét / kết luận.
-   Dữ liệu dùng chung với Mục 3 (cùng khoá lưu), nên mở phiếu đầy đủ sau vẫn thấy. */
-const P2_KEYS=['p2-min-0','p2-min-1','p2-min-2','p2-min-3','p2-min-4','p2-min-5','p2-nx','p2-kl'];
-function openP2(row){if(window.YBTrack)YBTrack.track('sheet_open',{sheet:'p2'});
-  const md=$('p1Modal'),done=model()?.pa2?.state().i===7;   // đo xong: phiếu có nút Nộp, nộp xong chuyển sang thí nghiệm 2
-  md.innerHTML=`<div class="modal-card" role="dialog" aria-modal="false" aria-labelledby="p2mT">
-    ${done?'':`<div class="modal-act top"><button type="button" class="btn alt" id="p2mBack">Tiếp tục đo</button></div>`}
-    <span class="sec-k">Phiếu số 2</span>
-    <h2 id="p2mT">Hô hấp của hạt nảy mầm</h2>
-    <p class="lead">${done?'Em đã đo đủ 5 phút. Kiểm tra số liệu đã ghi, nhận xét đồ thị, viết kết luận rồi nộp phiếu.':'Hết mỗi phút đo, em đọc số trên màn hình máy đo và tự ghi vào bảng. Đủ 5 phút thì nhận xét đồ thị và rút ra kết luận.'}</p>
-    <div id="p2mWrap">${p2TableHTML()}</div>
-    <label class="fld">So sánh: CO₂ đo cạnh đĩa hạt để hở (ppm)<input type="number" inputmode="numeric" data-key="p2-open" placeholder="VD: 430"></label>
-    <label class="fld">Đối chứng: CO₂ bình hạt luộc chín sau 1 phút (ppm)<input type="number" inputmode="numeric" data-key="p2-boiled" placeholder="VD: 420"></label>
-    <div class="chartbox"><canvas id="p2mChart" aria-label="Đồ thị nồng độ CO₂ theo thời gian"></canvas></div>
-    <label class="fld">Nhận xét về sự thay đổi của nồng độ khí CO₂ theo thời gian${ta('p2-nx','Trong bình kín, nồng độ CO₂ có xu hướng… so với cạnh đĩa để hở…')}</label>
-    <label class="fld">Kết luận${ta('p2-kl','Hạt nảy mầm hô hấp liên tục, nồng độ CO₂…')}</label>
-    <p class="modal-msg" id="p2mMsg" role="alert"></p>
-    ${done?`<div class="modal-act"><button type="button" class="btn alt" id="p2mBack">Quan sát lại</button><button type="button" class="btn" id="p2mSubmit" data-track="submit_p2">Nộp phiếu ${ICON.next}</button></div>`:''}
-  </div>`;
-  md.dataset.recording='co2'; md.hidden=false; wireFields(md); drawChartsSoon();
-  const cell=row!=null&&md.querySelector(`[data-key="p2-min-${row}"]`);   // row 0 = ô "lúc đậy kín"
-  if(cell){ cell.closest('tr').classList.add('now'); cell.focus(); } else md.querySelector('input,textarea').focus();
-  $('p2mBack').onclick=()=>{ md.hidden=true; if(step===1&&ex===1) renderPA2(); };
-  if($('p2mSubmit')) $('p2mSubmit').onclick=()=>{
-    const miss=P2_KEYS.filter(k=>!String(getVal(k,'')).trim());
-    md.querySelectorAll('[data-key]').forEach(el=>el.classList.toggle('miss',miss.includes(el.dataset.key)));
-    if(miss.length){ $('p2mMsg').textContent='Em hãy ghi đủ nồng độ CO₂ từ phút 0 (lúc đậy kín) đến phút 5, nhận xét và kết luận trước khi nộp.'; md.querySelector('.miss').focus(); return; }
-    setVal('p2-submitted',new Date().toLocaleString('vi-VN'));
-    md.hidden=true;
-    toast('✓ Đã nộp phiếu số 2 · chuyển sang thí nghiệm 2');
-    ex=EXPS.findIndex(x=>x.grp===1); si=0; renderStep1();
-  };
-}
-
 /* Phiếu số 3 · a. Ánh sáng bật lên trên bàn 2a: học sinh tự ghi số đọc từng phút của bình đang đo (máy không điền hộ).
    Đo xong cả hai bình: chọn xu hướng CO₂, viết kết luận rồi nộp → chuyển sang thí nghiệm 2b. */
 /* Phiếu số 3 (a. Ánh sáng · b. Độ ẩm) bật lên trên bàn thí nghiệm: học sinh tự ghi số đọc từng phút của bình đang đo (máy không điền hộ).
@@ -964,7 +870,7 @@ function p3Rows(id){ const st=model()?.[P3[id].bench]?.state?.(); return st&&st.
 const p3Keys=id=>P3[id].rows.flatMap((_,i)=>P3_MINS.map(m=>`p3${id}-b${i+1}-min-${m}`)).concat(P3[id].rows.map((_,i)=>`p3${id}-b${i+1}`),[`p3${id}-kl`]);
 window.__openP3=(...a)=>openP3(...a);
 function openP3(id,col,row){if(window.YBTrack)YBTrack.track('sheet_open',{sheet:'p3',id:String(id).slice(0,20)});
-  const C=P3[id],md=$('p1Modal'),done=!!model()?.[C.bench]?.state().done,n=C.rows.length;
+  const C=P3[id],md=$('p3Modal'),done=!!model()?.[C.bench]?.state().done,n=C.rows.length;
   const bench=model()?.[C.bench];
   const confirmMinute=row>0&&bench?.confirmReading&&bench.state().awaiting;
   const resumeAfterSave=id==='b'&&confirmMinute;
@@ -975,7 +881,7 @@ function openP3(id,col,row){if(window.YBTrack)YBTrack.track('sheet_open',{sheet:
     ${done?'':`<div class="modal-act top"><button type="button" class="btn alt" id="p3Back">${backLabel}</button></div>`}
     <span class="sec-k">Phiếu số 3 · ${C.label}</span>
     <h2 id="p3T">${C.title}</h2>
-    <p class="lead">${done?`Em đã đo xong ${n} bình. Kiểm tra số liệu và đồ thị, tự viết nồng độ CO₂ ở mỗi bình tăng hay giảm, viết kết luận rồi nộp phiếu.`:`Hết mỗi phút đo, em đọc số trên màn hình máy đo và tự ghi vào ô <b>Đồ thị minh hoạ</b> của bình ${col||'đang đo'}.`}</p>
+    <p class="lead">${done?`Em đã đo xong ${n} bình. Kiểm tra số liệu và đồ thị, tự viết nồng độ CO₂ ở mỗi bình tăng hay giảm, viết kết luận rồi nộp phiếu.`:row>0?`Đọc số CO₂ của bình ${col} ở phút ${row} trên máy đo, rồi điền vào ô đang tô sáng <b>trước khi đo tiếp</b>.`:`Hết mỗi phút đo, em đọc số trên màn hình máy đo và tự ghi vào ô <b>Đồ thị minh hoạ</b> của bình ${col||'đang đo'}.`}</p>
     ${C.note?`<p class="lead">${C.note}</p>`:''}
     ${trendTable(id,p3Rows(id))}
     <label class="fld">Kết luận${ta(`p3${id}-kl`,C.kl,'short')}</label>
@@ -1041,6 +947,11 @@ function speedSlider(){
 }
 /* Một chỉ dẫn thao tác cụ thể, cập nhật theo trạng thái thật của bàn. */
 function guidedNext(s){
+  const pending=window.labQuest?.pendingReading?.();
+  if(pending){
+    if(pending.missing>=0)return `Em hãy điền số CO₂ của bình ${pending.missing+1} ở phút ${pending.minute} vào phiếu trước khi đo tiếp.`;
+    return `Đã ghi đủ số phút ${pending.minute}. Bấm Đo tiếp trên LabQuest.`;
+  }
   if(s.done)return 'Đã hoàn thành các thao tác. Mở Phiếu số 3 để ghi kết quả và kết luận.';
   if(s.busy)return 'Chờ thao tác trên bàn hoàn tất rồi làm tiếp.';
   if(s.awaiting)return `Đọc số CO₂ trên máy đo ở phút ${Math.round(s.minutes)} và bấm Điền phiếu.`;
@@ -1068,6 +979,19 @@ function guidedNext(s){
   const src=({tweezers:'nhíp',shield:'chụp che sáng',stock:'đĩa hạt',beaker:'cốc nước',match:'que diêm đang cháy',film:'màng bọc',probe:'đầu dò'})[n.src]||'dụng cụ';
   return `Kéo ${src} tới ${dst}, rồi thả khi vòng đích sáng lên.`;
 }
+/* Danh sách nhiệm vụ (vùng cuộn riêng; phần trên bảng đứng yên): sang bước mới thì cuộn để bước đang làm lên đầu danh sách,
+   các bước đã xong lên trên; gần cuối danh sách thì chỉ cuộn tới hết mức (không chèn khoảng trống). Chỉ áp khi danh sách tự cuộn (máy tính, máy tính bảng). */
+function goalScroll(sk,force){
+  if(!force&&panel.dataset.goalKey===sk) return;
+  panel.dataset.goalKey=sk; delete panel.dataset.goalTop;
+  requestAnimationFrame(()=>{
+    const ol=panel.querySelector('.goals'),nowEl=ol&&ol.querySelector('li.now');
+    if(!nowEl||getComputedStyle(ol).overflowY==='visible') return;
+    const want=Math.min(ol.scrollHeight-ol.clientHeight,Math.max(0,Math.round(nowEl.getBoundingClientRect().top-ol.getBoundingClientRect().top+ol.scrollTop-6)));   // chừa 6 px để mục đang làm không bị cắt mép
+    panel.dataset.goalTop=want; ol.scrollTop=want;   // cuộn ngay (bảng có thể vẽ lại liên tục khi bàn chạy hoạt cảnh)
+  });
+}
+addEventListener('resize',()=>{ const sk=panel.dataset.goalKey; if(sk) goalScroll(sk,true); });   // đổi cỡ màn / xoay máy: tính lại
 function renderBench(key,exi,sheet,name){
   const m=model(),B=m?.[key];
   const head=`<div class="xseg sub" role="group" aria-label="Các yếu tố ảnh hưởng đến hô hấp">${EXPS.map((x,i)=>`<button type="button" data-x="${i}" aria-pressed="${i===exi}">${x.label}</button>`).join('')}</div>`;
@@ -1098,6 +1022,8 @@ function renderBench(key,exi,sheet,name){
   const goals=s.goals.map((g,i)=>`<li class="${g.done?'done':i===cur?'now':''}${g.bad?' bad':''}"><span class="gk">${g.done&&!g.bad?'✓':g.bad?'!':i+1}</span><span class="gt">${g.t}${g.bad?`<small>${g.bad}</small>`:''}</span>${i===cur&&s.next&&!s.busy?'<button type="button" class="quick-act" id="benchQuick" data-track="quick_bench" title="Làm nhanh việc này">⚡ Làm nhanh</button>':''}</li>`).join('');
   const reading=s.timing&&!showMeasurement?`<div class="panel-t" id="benchReading">${lightingReading}</div>`
     :measuring?`<div class="panel-t" id="benchReading">${fmtMS(s.minutes)} / 05:00</div><div class="panel-x">Bình ${f} · ${s.awaiting?(written?`Đã ghi phút ${minute}. Bấm <span class="b">Đo tiếp</span>.`:`Hết phút ${minute}: ghi số vào phiếu.`):(!s.records[s.probeAt]&&!s.minutes?'Bấm Bắt đầu đo; ghi số CO₂ từ phút 1.':`đã đo ${s.records[s.probeAt]}/5 phút`)}</div>`:'';
+  const keepTop=panel.querySelector('.goals')?.scrollTop||0;   // vẽ lại bảng không làm nhảy vị trí cuộn của danh sách bước
+  if(!panel.dataset.wheelBound){ panel.dataset.wheelBound='1'; const drop=e=>{ if(e.target.closest?.('.goals')) delete panel.dataset.goalTop; }; panel.addEventListener('wheel',drop,{passive:true}); panel.addEventListener('touchstart',drop,{passive:true}); }   // người dùng tự cuộn danh sách thì không kéo về đích nữa
   setPanel(head+`
     <div class="trow"><span class="panel-k">NHIỆM VỤ</span><button class="back" id="benchReset" data-track="reset_bench" title="Làm lại thí nghiệm ${name}" aria-label="Làm lại thí nghiệm ${name}">${ICON.reset}</button></div>
     <div class="guided-next" role="status"><b>${cur<0?'ĐÃ HOÀN THÀNH':`THAO TÁC TIẾP THEO · ${cur+1}/${s.goals.length}`}</b><span id="guidedNext"></span></div>
@@ -1106,6 +1032,10 @@ function renderBench(key,exi,sheet,name){
     ${reading}
     <div class="panel-x"><span class="hint">${ICON.pin}${s.hint}</span></div>`);
   $('guidedNext').textContent=guidedNext(s);
+  { const ol=panel.querySelector('.goals'),same=panel.dataset.goalKey===key+':'+cur;
+    if(ol){ ol.scrollTop=keepTop;
+      if(same&&panel.dataset.goalTop) ol.scrollTop=+panel.dataset.goalTop; } }   // bảng vẽ lại (bàn đang chạy hoạt cảnh): giữ đúng vị trí bước đang làm
+  goalScroll(key+':'+cur);
   bindExpTabs();
   $('benchReset').onclick=()=>{ if(confirm(`Làm lại thí nghiệm ${name}? Số liệu đã ghi trong phiếu vẫn được giữ.`)) B.restart(); };
   if($('benchQuick')) $('benchQuick').onclick=()=>B.quick();
@@ -1133,14 +1063,14 @@ function renderBench(key,exi,sheet,name){
       onClick:()=>soakControls.forEach(t=>{if(anyRun?t.running:t.canStart)B.timer(!anyRun,t.slot);})});
   }
   if(s.done) acts.push({label:`${ICON.doc} Mở Phiếu số 3`,onClick:()=>openP3(sheet)});
-  if((key==='tn2a'&&(measuring||s.lamp||s.hours>0))||(key==='tn2b'&&(measuring||s.canTime))){
+  if((key==='tn2a'&&(measuring||s.lamp||s.hours>0))||(key==='tn2b'&&(measuring||s.canTime))||(key==='tn2c'&&(measuring||window.__lqMounted?.('tn2c')))){
     const speed=fastAct();
     if(speed)acts.push(speed);
   }
   panelActs($('benchBtns'),acts); setActions([]);
   const c=$('clock'); c.classList.toggle('show',clockOn); if(clockOn) paintClock(clockText());
   // đo xong mọi bình thì phiếu số 3 tự bật lên một lần
-  const md=$('p1Modal'),ak=`p3${sheet}auto`; if(!s.done) delete md.dataset[ak]; else if(!md.dataset[ak]){ md.dataset[ak]='1'; openP3(sheet); }
+  const md=$('p3Modal'),ak=`p3${sheet}auto`; if(!s.done) delete md.dataset[ak]; else if(!md.dataset[ak]){ md.dataset[ak]='1'; openP3(sheet); }
   closeTipSilently();
 }
 function renderTN2A(){ renderBench('tn2a',0,'a','a'); }
@@ -1151,63 +1081,7 @@ function renderTN2B(){ renderBench('tn2b',1,'b','b'); }
 /* Thí nghiệm 2c: 2 bình hạt nảy mầm · đo bình 1 · bình 2 thả que diêm đang cháy, đậy màng bọc rồi đo. */
 function renderTN2C(){ renderBench('tn2c',2,'c','c'); }
 
-/* Phương án 2: chuẩn bị mẫu, ủ, lắp cảm biến và ghi từng phút đo. */
-function renderPA2(){
-  const m=model();
-  if(!m?.pa2?.enter()){
-    setPanel('<div class="panel-t">Đang tải dụng cụ cho phương án 2…</div>'); setActions([]); return;
-  }
-  const s=m.pa2.state();
-  // số đo không hiện ở bảng / đồng hồ / nút: học sinh tự đọc trên màn hình máy tính bảng và tự ghi vào phiếu
-  const minute=Math.round(s.minutes),written=s.awaiting&&String(getVal('p2-min-'+minute,'')).trim()!=='',done=s.records.length===5;
-  const clockOn=s.incubating||(s.attached&&!done);
-  const clockText=()=>s.incubating?{h:s.days*24,total:Math.max(72,s.dayEnd*24),unit:'d',note:'Ủ hạt'}:{h:s.minutes,total:5,unit:'m',note:'Đo CO₂'};
-  const signature=JSON.stringify([m.speed?.(),s.goals.map(g=>[g.done,g.bad]),s.open,s.attached,s.openAt,s.openRun,s.boiledAt,s.boiledRun,s.boiledIn,s.incubating,s.canIncubate,s.reIncubate,Math.round(s.days),s.ml,s.playing,s.awaiting,s.records.length,s.minutes>0,written,s.busy,!!s.next]);
-  if(panel.querySelector('#pa2Reset')&&panel.dataset.pa2===signature){
-    if($('pa2Reading')) $('pa2Reading').textContent=`${fmtMS(s.minutes)} / 05:00`;
-    if(clockOn) paintClock(clockText()); return;
-  }
-  panel.dataset.pa2=signature;
-  const cur=s.goals.findIndex(g=>!g.done);
-  // danh sách mục tiêu: tự đánh dấu theo trạng thái bàn; làm theo thứ tự nào cũng được
-  const goals=s.goals.map((g,i)=>`<li class="${g.done?'done':i===cur?'now':''}${g.bad?' bad':''}"><span class="gk">${g.done&&!g.bad?'✓':g.bad?'!':i+1}</span><span class="gt">${g.t}${g.bad?`<small>${g.bad}</small>`:''}</span>${i===cur&&s.next&&!s.busy?'<button type="button" class="quick-act" id="pa2Quick" data-track="quick_p2" title="Làm nhanh việc này">⚡ Làm nhanh</button>':''}</li>`).join('');
-  const measureLine=!s.attached?'':`<div class="panel-t" id="pa2Reading">${fmtMS(s.minutes)} / 05:00</div><div class="panel-x">${s.awaiting?(written?`Đã ghi phút ${minute}. Bấm <span class="b">Đo tiếp</span>.`:`Hết phút ${minute}: ghi số vào phiếu.`):done?'Đã đo đủ 5 phút.':(!s.records.length&&!s.minutes?P0_HINT:`Đã đo ${s.records.length}/5 phút`)}</div>`;
-  setPanel(`<div class="xseg"><button type="button" data-g="0" aria-pressed="true">Thí nghiệm 1</button><button type="button" data-g="1" aria-pressed="false">Thí nghiệm 2</button></div>
-    <div class="xseg sub"><button type="button" data-x="0" aria-pressed="false">Phương án 1</button><button type="button" data-x="1" aria-pressed="true">Phương án 2</button></div>
-    <div class="trow"><span class="panel-k">NHIỆM VỤ</span><button class="back" id="pa2Reset" data-track="reset_p2" title="Làm lại phương án 2" aria-label="Làm lại phương án 2">${ICON.reset}</button></div>
-    <ol class="goals">${goals}</ol>
-    <div class="pbtns" id="pa2Btns"></div>
-    ${measureLine}
-    ${s.boiledAt?`<div class="panel-x">Bình hạt luộc chín · ${s.boiledRun?'đang đo 1 phút…':'đã đo xong – ghi số vào ô đối chứng của Phiếu số 2.'}</div>`:''}
-    ${s.openAt?`<div class="panel-x">Cạnh đĩa hạt để hở · ${s.openRun?'đang đo 1 phút…':'đã đo xong – ghi số vào ô so sánh của Phiếu số 2.'}</div>`:''}
-    ${s.incubating||(s.days>0&&s.days<3)?`<div class="note">Phòng ủ 25–30 °C, để hở · giấy khô dần ≈ 5 ml/ngày${[0,1].filter(k=>s.wet[k]&&!s.poured[k]).map(k=>` · đĩa ${k+1}: ${s.ml[k]} ml`).join('')}</div>`:''}
-    <div class="panel-x"><span class="hint">${ICON.pin}Kéo dụng cụ tới đĩa / bình · bấm bình để mở nút · bấm cảm biến để thổi thử</span></div>`);
-  bindExpTabs();
-  $('pa2Reset').onclick=()=>{ if(confirm('Làm lại phương án 2? Số liệu đã ghi trong phiếu vẫn được giữ.')) m.pa2.restart(); };
-  if($('pa2Quick')) $('pa2Quick').onclick=()=>m.pa2.quick();
-  let acts=[];
-  if(s.canIncubate&&!s.attached) acts.push({alt:cur!==3&&!s.goals[3].bad||!!s.next,label:s.reIncubate?'Ủ thêm 1 ngày':`Ủ ngày ${Math.floor(s.days+1e-6)+1}`,onClick:()=>m.pa2.incubate()});
-  if(s.attached&&!done){
-    // hết một phút: chỉ còn nút Điền phiếu (nổi bật); ghi xong số của phút đó mới hiện nút đo tiếp — máy không điền hộ
-    const fill=primary=>({alt:!primary,label:`${ICON.doc} Điền phiếu`,onClick:()=>{ m.pa2.play(false); openP2(s.awaiting?minute:0); }});
-    if(s.awaiting&&!written) acts=[fill(true)];
-    else if(s.awaiting) acts=[fill(false),{label:minute<5?'▶ Đo tiếp':'Hoàn tất đo',onClick:()=>{
-      if(m.pa2.record()){ setVal('p2-source','simulation'); if(minute<5) m.pa2.play(true); } renderPA2();
-    }}];
-    else{ acts=[fill(false),{label:s.playing?'⏸ Tạm dừng':s.minutes?'▶ Đo tiếp':'Bắt đầu đo',onClick:()=>m.pa2.play(!s.playing)}]; const fa=fastAct(); if(fa) acts.push(fa); }
-    if(!s.playing&&!s.awaiting&&!s.minutes&&!s.records.length) acts.push({alt:true,label:'Kiểm tra độ kín',onClick:()=>m.pa2.checkSeal()});
-  }
-  if(s.openRun||s.boiledRun){ const fa=fastAct(); if(fa) acts.push(fa); }   // đo 1 phút cạnh đĩa hở / bình hạt luộc
-  if(done) acts.push({label:`${ICON.doc} Mở Phiếu số 2`,onClick:()=>openP2()});
-  panelActs($('pa2Btns'),acts); setActions([]);
-  // đo xong thì phiếu số 2 tự bật lên một lần
-  const md=$('p1Modal'); if(!done) delete md.dataset.p2auto; else if(!md.dataset.p2auto){ md.dataset.p2auto='1'; openP2(); }
-  const c=$('clock'); c.classList.toggle('show',clockOn);
-  if(clockOn) paintClock(clockText());
-}
-
 function renderStep1(){
-  $('p1Modal').hidden=true;
   if(ex!==0&&model()?.tn2a) model().tn2a.exit();
   if(ex!==1&&model()?.tn2b) model().tn2b.exit();
   if(ex!==2&&model()?.tn2c) model().tn2c.exit();
@@ -1219,20 +1093,17 @@ function renderStep1(){
 function closeTipSilently(){ pinOn=0; partCard.classList.remove('show'); }
 
 /* ---------------- phiếu thực hành (lưu tự động trên trình duyệt) ---------------- */
-const STORE_KEY='hohap-worksheet-v2';
+const STORE_KEY='hohap-worksheet-v3-guided';   // mỗi chế độ một phiếu riêng, không lẫn số giữa hai chế độ
 let store; try{ store=JSON.parse(localStorage.getItem(STORE_KEY)||'{}'); }catch(e){ store={}; }
 function saveStore(){ try{ localStorage.setItem(STORE_KEY,JSON.stringify(store)); }catch(e){} }
 function setVal(k,v){ store[k]=v; saveStore(); const m=$('shMsg'); if(m){ m.textContent='Đã lưu tự động · '+new Date().toLocaleTimeString('vi-VN'); m.dataset.s='1'; } }
 const getVal=(k,d='')=>store[k]!==undefined?store[k]:d;
 window.__getVal=getVal;
+/* phép đo mới (lắp đầu dò lại / Đo lại): xoá số đọc từng phút cũ của thí nghiệm đó để phiếu khớp lần đo */
+window.__clearMins=id=>{ const re=new RegExp('^p3'+id+'-b\\d+-min-\\d+$'); let n=0; Object.keys(store).forEach(k=>{ if(re.test(k)){ delete store[k]; n++; } }); if(n) saveStore(); return n; };
 Object.keys(store).forEach(k=>{ if(/^p3[abc]-b\d$/.test(k)&&/^-?\d$/.test(String(store[k]))) delete store[k]; });   // giá trị của nút chọn cũ (số) không còn dùng
-// Phút 0 = số đọc lúc vừa đậy kín bình (không khí trong bình trước khi CO₂ tích lại) — mốc để tính mức tăng ΔCO₂
-const MINS=[0,1,2,3,4,5];
 const P3_MINS=[1,2,3,4,5];   // Phiếu số 3 chỉ yêu cầu số đọc từng phút
 const P0_HINT='Ghi số <span class="b">lúc đậy kín</span> (phút 0) vào phiếu, rồi bấm đo.';
-let p2rows=getVal('p2-rows',null)||MINS.slice();
-if(!p2rows.includes(0)) p2rows=[0,...p2rows];   // phiếu lưu từ bản cũ (chỉ có phút 1–5)
-const minLabel=m=>m===0?'0<small>lúc đậy kín</small>':String(m);
 /* ΔCO₂ = số đọc cuối đã ghi − số đọc phút 0 (chưa đủ số liệu → null) */
 function co2Delta(prefix,mins){
   const v=m=>{const s=String(getVal(`${prefix}-min-${m}`,'')).trim();return s===''?null:Number(s);};
@@ -1241,7 +1112,6 @@ function co2Delta(prefix,mins){
 }
 const deltaText=x=>x?`${x.d>=0?'+':''}${Math.round(x.d)} ppm ${x.from?'từ phút '+x.from+' đến phút '+x.m:'sau '+x.m+' phút'}`:'—';
 function updateDeltas(){
-  const p=$('p2delta');if(p)p.textContent=deltaText(co2Delta('p2',p2rows));
   document.querySelectorAll('[data-delta]').forEach(el=>el.textContent=deltaText(co2Delta(el.dataset.delta,P3_MINS)));
 }
 const ta=(key,ph,cls='',label='')=>`<textarea class="${cls}" data-key="${key}" placeholder="${ph}"${label?` aria-label="${label}"`:''}></textarea>`;
@@ -1274,11 +1144,6 @@ function drawMini(cv){
   ctx.strokeStyle='#0E5A55'; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.beginPath(); let on=false;
   vals.forEach((v,i)=>{ if(v===null) return; on?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)); on=true; }); ctx.stroke();
   vals.forEach((v,i)=>{ if(v===null) return; ctx.beginPath(); ctx.arc(x(i),y(v),3.2,0,7); ctx.fillStyle='#C8F04A'; ctx.fill(); ctx.strokeStyle='#0E5A55'; ctx.lineWidth=1.5; ctx.stroke(); });
-}
-function p2TableHTML(){
-  return `<table class="sheet-table"><thead><tr><th scope="col">Phút thứ</th><th scope="col">Nồng độ khí CO₂ (ppm)</th></tr></thead><tbody>
-    ${p2rows.map(m=>`<tr><th scope="row">${minLabel(m)}</th><td><input type="number" inputmode="numeric" placeholder="${m===0?'VD: 420':'VD: 800'}" data-key="p2-min-${m}" aria-label="Nồng độ CO₂ ${m===0?'lúc đậy kín (phút 0)':'phút thứ '+m}"></td></tr>`).join('')}
-  </tbody><tfoot><tr><th scope="row">Mức tăng ΔCO₂</th><td class="delta" id="p2delta">${deltaText(co2Delta('p2',p2rows))}</td></tr></tfoot></table>`;
 }
 function snapshot(){
   try{ if(model()){ model().setFocus(0); model().render(); } return $('scene').toDataURL('image/jpeg',.85); }catch(e){ return ''; }
@@ -1331,48 +1196,28 @@ function renderSheet(target){
 function wireFields(root){
   root.querySelectorAll('[data-key]:is(input,textarea)').forEach(el=>{
     const k=el.dataset.key; el.value=getVal(k,'');
-    el.addEventListener('input',()=>{ setVal(k,el.value); if(k.startsWith('p2-min-')) drawChart(); if(/^p3[abc]-b\d-min-/.test(k)) drawMinis(); if(/-min-\d+$/.test(k)) updateDeltas(); });
+    el.addEventListener('input',()=>{ setVal(k,el.value); if(/^p3[abc]-b\d-min-/.test(k)) drawMinis(); if(/-min-\d+$/.test(k)) updateDeltas(); });
   });
-}
-function drawChart(){ ['p2chart','p2mChart'].forEach(id=>drawChartOn($(id))); }   // đồ thị ở Mục 3 và ở phiếu bật lên trên bàn
-function drawChartOn(cv){
-  if(!cv) return;
-  const W=cv.clientWidth,H=cv.clientHeight; if(!W||!H) return;   // chưa hiện / chưa có kích thước: chờ lần vẽ sau
-  const dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=W*dpr; cv.height=H*dpr;
-  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-  const L=52,R=14,T=14,B=28;
-  const vals=p2rows.map(m=>{ const v=getVal('p2-min-'+m,''); return v===''?null:Number(v); }),nums=vals.filter(v=>v!==null);
-  ctx.font='11px Roboto,Arial'; ctx.fillStyle='#4A6461'; ctx.strokeStyle='#DCE6E4'; ctx.lineWidth=1;
-  const min=nums.length?Math.min(...nums):0,max=nums.length?Math.max(...nums):1,pad=(max-min)*.15||50,lo=min-pad,hi=max+pad;
-  const x=i=>L+(i/(p2rows.length-1||1))*(W-L-R),y=v=>T+(1-(v-lo)/(hi-lo||1))*(H-T-B);
-  for(let i=0;i<=4;i++){ const yy=T+i*(H-T-B)/4; ctx.beginPath(); ctx.moveTo(L,yy); ctx.lineTo(W-R,yy); ctx.stroke(); if(nums.length){ ctx.textAlign='right'; ctx.fillText(Math.round(hi-(hi-lo)*i/4),L-6,yy+4); } }
-  ctx.textAlign='center'; p2rows.forEach((m,i)=>ctx.fillText(m,x(i),H-10));
-  if(!nums.length){ ctx.fillText('Nhập số liệu ở bảng trên để xem đồ thị nồng độ CO₂ (ppm) theo phút',W/2,H/2); return; }
-  ctx.strokeStyle='#0E5A55'; ctx.lineWidth=2.5; ctx.lineJoin='round'; ctx.beginPath();
-  let started=false; vals.forEach((v,i)=>{ if(v===null) return; started?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)); started=true; }); ctx.stroke();
-  vals.forEach((v,i)=>{ if(v===null) return; ctx.beginPath(); ctx.arc(x(i),y(v),4.5,0,7); ctx.fillStyle='#C8F04A'; ctx.fill(); ctx.strokeStyle='#0E5A55'; ctx.lineWidth=2; ctx.stroke(); });
 }
 /* vẽ đồ thị sau khi khung đã có kích thước thật (phiếu/modal vừa mở, đổi bề rộng, in ấn) —
    tránh canvas bị kéo bitmap khiến chữ và số trên trục bị giãn ngang */
 let chartsRaf=0;
 function drawChartsSoon(){
   if(chartsRaf) return;
-  chartsRaf=requestAnimationFrame(()=>{ chartsRaf=0; drawChart(); drawMinis(); });
+  chartsRaf=requestAnimationFrame(()=>{ chartsRaf=0; drawMinis(); });
 }
 window.addEventListener('resize',drawChartsSoon);
 window.addEventListener('beforeprint',drawChartsSoon);
 window.addEventListener('afterprint',drawChartsSoon);
 if(window.ResizeObserver){
   const ro=new ResizeObserver(drawChartsSoon);
-  [sheet,$('p1Modal')].forEach(el=>el&&ro.observe(el));
+  ro.observe(sheet);
 }
 
 /* ---------------- chuyển bước ---------------- */
 const stepBtns=[...stepsEl.querySelectorAll('.step')];
 function go(n,target){
   if(n===2) for(const [b,nm] of [['tn2a','ánh sáng'],['tn2b','độ ẩm'],['tn2c','nồng độ CO₂']]){ const st=model()?.[b]?.state?.(); if(st&&st.records&&st.records.some(c=>c>0)&&!st.records.every(c=>c===5)){ toast(`Thí nghiệm ${nm}: còn bình chưa đo đủ 5 phút – phiếu sẽ thiếu số.`,true); break; } }
-  if(n!==1&&model()?.pa2) model().pa2.exit();
   if(n!==1&&model()?.tn2a) model().tn2a.exit();
   if(n!==1&&model()?.tn2b) model().tn2b.exit();
   if(n!==1&&model()?.tn2c) model().tn2c.exit();
@@ -1381,7 +1226,7 @@ function go(n,target){
   stepBtns.forEach((b,i)=>{ b.setAttribute('aria-pressed',String(i===n)); if(i===n) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current'); if(i<n) b.classList.add('done'); });
   stepsEl.classList.remove('open');
   closeTipSilently();
-  if(n!==1){ $('p1Modal').hidden=true; if(model()&&model().pa1) model().pa1.exit(); updateClock(); }
+  if(n!==1) updateClock();
   if(n===2){ setPanel(''); setActions([]); sheet.classList.add('show'); renderSheet(target); speak(); }
   else{ sheet.classList.remove('show'); n===0?(model()&&model().setFocus(0),renderStep0(),speak()):renderStep1(); }
 }
@@ -1396,7 +1241,7 @@ document.addEventListener('click',e=>{ if(!stepsEl.contains(e.target)) stepsEl.c
 $('btnPins').onclick=e=>{ const on=pinsEl.classList.toggle('names'); e.currentTarget.setAttribute('aria-pressed',String(on)); model()?.setShowNames?.(on); layoutPins(); layoutTags(); };   // bàn chuẩn bị: tên cạnh chấm số · bàn tiến hành: nhãn tên mọi dụng cụ
 $('btnVoice').onclick=e=>{ voice=!voice; e.currentTarget.setAttribute('aria-pressed',String(voice)); if(voice){ voiceKey=''; speak(true); } else voiceAudio.pause(); };
 $('btnFullscreen').onclick=()=>{ const d=document; if(d.fullscreenElement) d.exitFullscreen(); else if(d.documentElement.requestFullscreen) d.documentElement.requestFullscreen().catch(()=>{}); };
-/* Thuyết minh: file mp3 theo từng bước (mã như file TTS: 0.x mở đầu · 1.1 / 1.2 phương án 1 / 2 · 2.1 – 2.3 thí nghiệm 2a – 2c · 3.1 phiếu).
+/* Thuyết minh: file mp3 theo từng bước (0.1 mở đầu · 2.1 – 2.3 thí nghiệm a – c · 3.1 phiếu).
    Mỗi lần bảng hướng dẫn đổi bước thì phát đoạn của bước đó (không phát lại khi chỉ cập nhật số liệu);
    lần đầu vào một thí nghiệm thì phát đoạn mở đầu trước. Nút loa bật/tắt tiếng. */
 const VOICE_URL='https://assets.yoolife.com.vn/yootek/',VOICE={'0.1':'1796568921726-4011','2.1.1':'1796568927331-2141','2.1.2':'1796568932265-1504','2.1.3':'1796568937259-9841','2.1.4':'1796568942164-9956','2.1.5':'1796568947015-3741','2.1.6':'1796568952092-1475','2.1.7':'1796568957025-7419','2.1.8':'1796568962181-3297','2.1.9':'1796568967211-5487','2.1.10':'1796568972082-4169','2.2.1':'1796568977203-1735','2.2.2':'1796568982397-2356','2.2.3':'1796568987302-5763','2.2.4':'1796568992023-2103','2.2.5':'1796568996795-4743','2.2.6':'1796569001825-5173','2.2.7':'1796569006518-4633','2.2.8':'1796569011492-1351','2.2.9':'1796569016454-8086','2.2.10':'1796569021275-1981','2.2.11':'1796569026092-2168','2.2.12':'1796569031060-2629','2.2.13':'1796569036015-4665','2.3.1':'1796569041025-5747','2.3.2':'1796569045916-7867','2.3.3':'1796569050923-7938','2.3.4':'1796569055790-6027','2.3.5':'1796569060639-2913','2.3.6':'1796569065616-7092','2.3.7':'1796569071044-8639','2.3.8':'1796569075914-1591','2.3.9':'1796569080784-8332','2.3.10':'1796569085661-9155','2.3.11':'1796569090443-1466','2.3.12':'1796569095450-1030','3.1':'1796569100303-1329'};
@@ -1649,7 +1494,6 @@ function makeTrays(rects){
   return g;
 }
 const trays=makeTrays([[.96,-.8,4.08,1.15],[-.46,1.35,3.34,1.2],[3.62,1.35,2.5,1.2]]);scene.add(trays);   // bàn chuẩn bị: khay ôm sát dụng cụ (lề ~0,15) — 2 bình tam giác + cốc + bình nước | đĩa Pêtri · diêm · giấy thấm | hai đĩa hạt
-const pa1Trays=makeTrays([[-.85,1.55,4.2,1.45],[0,-.3,3.05,1.25]]);pa1Trays.visible=false;scene.add(pa1Trays);   // phương án 1: hàng trước đĩa hạt · nhíp · hai túi vải; khay sau hai bình tam giác
 
 /* ---------------- đồ vật (mỗi nhóm kéo được) ---------------- */
 const items={},draggables=[];
@@ -1788,15 +1632,10 @@ let labTimerRoot=null,labTimerBinding=null,labTimerFocus=false,labTimerLast='',l
 let labTimerTemplate=null;
 let labTimerClock=new LabTimer({durationSeconds:60,onFinish:()=>window.sfx?.('tick')});
 /* ---- thời gian đo chạy thật trên đồng hồ đếm ngược ----
-   Phép đo CO₂ (5 phút, hoặc 1 phút cạnh đĩa hở / bình hạt luộc) đếm theo giây thật; labSpeed = LAB_FAST khi bấm tua nhanh.
+   Phép đo CO₂ (5 phút) đếm theo giây thật; labSpeed = LAB_FAST khi bấm tua nhanh.
    Trong lúc đo, đồng hồ 3D hiển thị thời gian còn lại của phép đo; START / PAUSE trên đồng hồ = Đo / Tạm dừng. */
 const LAB_FAST=500;let labSpeed=1,labTimerDriving=false;
 function labMeasure(){
- if(pa2.active){
-  if(pa2.boiledRun||pa2.openRun){const t=pa2.boiledRun?pa2.boiledT:pa2.openT;return {key:'pa2',elapsed:t,total:1,running:!sensorWarming(lab2),noPlay:true};}
-  if(pa2.attached&&pa2.records.length<5)return {key:'pa2',elapsed:pa2.minutes,total:5,running:pa2.playing};
-  return null;
- }
  for(const [key,s] of [['tn2a',tn2a],['tn2b',tn2b],['tn2c',tn2c]])
   if(s.active&&s.probeAt>=0&&s.records[s.probeAt].length<5)return {key,elapsed:s.minutes,total:5,running:!!s.playing};
  return null;
@@ -1804,14 +1643,14 @@ function labMeasure(){
 function labTimerDriveSync(){
  const m=labMeasure();
  if(m){labTimerClock.drive(m.elapsed*60000,m.total*60000,m.running);labTimerDriving=m;return;}
- if(labTimerDriving){labTimerDriving=false;if(!tn2a.active&&!tn2b.active)labSpeed=1;labTimerClock.state='idle';labTimerClock.accumulatedMs=0;}   // rút cảm biến / đo xong: đồng hồ trả lại cho người dùng
+ if(labTimerDriving){labTimerDriving=false;if(!tn2a.active&&!tn2b.active)labSpeed=1;labTimerClock.state='idle';labTimerClock.accumulatedMs=0;}
 }
 function labSetSpeed(v){
- if(tn2a.active)tn2aTick(); // tính hết thời gian ở tốc độ cũ trước khi đổi
+ if(tn2a.active)tn2aTick();
  if(tn2b.active)tn2bTick(0);
  labSpeed=v===true?LAB_FAST:v===false?1:Math.max(1,Math.min(LAB_FAST,+v||1));
  const key=tn2a.active?'tn2a':tn2b.active?'tn2b':labTimerDriving?.key;
- ({pa2:pa2Emit,tn2a:tn2aEmit,tn2b:tn2bEmit,tn2c:tn2cEmit})[key]?.();
+ ({tn2a:tn2aEmit,tn2b:tn2bEmit,tn2c:tn2cEmit})[key]?.();
  labTimerDriveSync();labTimerRefresh();dirty=true;
 }
 function labTimerExpCommand(action){   // START / PAUSE / RESET khi đồng hồ đang theo phép đo
@@ -1920,7 +1759,7 @@ function initLabTimer(){
   const object=light?lightObject:hitAt(e);
   if(!object)return;
   const adj=light?lightAdjust:labTimerAdjustOf(object),key=light?lightKey:labTimerKeyOf(object);
-  if(!pa1.active&&!adj&&!key)return;
+  if(!adj&&!key)return;
   press={id:e.pointerId,x:e.clientX,y:e.clientY,object,moved:false,adj,steps:0,key,light,slot:hit?.timer.userData.soakSlot};
   labTimerKeyPress(key,true);
   canvas.setPointerCapture(e.pointerId);
@@ -1936,7 +1775,7 @@ function initLabTimer(){
   e.preventDefault();e.stopImmediatePropagation();
   (light?lightTimerNudge:labTimerNudge)(adj.field,e.deltaY<0?1:-1,hit?.timer.userData.soakSlot);
  },{capture:true,passive:false});
- for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(!press||e.pointerId!==press.id)return;const p=press;press=null;e.stopImmediatePropagation();labTimerKeyPress(p.key,false);if(type==='pointerup'&&!p.moved){if(p.adj)(p.light?lightTimerNudge:labTimerNudge)(p.adj.field,p.adj.dir,p.slot);else if(p.light)lightTimerCommand(p.key.name,p.slot);else if(p.key&&labTimerExpCommand(p.key.name.toLowerCase()));else if(!labTimerBinding.handleHit(p.object)){ if(!(pa1.active||pa2.active||tn2a.active||tn2b.active||tn2c.active)&&window.bellModel?.onPick) window.bellModel.onPick(15); else labTimerOpen(true); }/* bàn chuẩn bị: bấm thân đồng hồ = mở ghi chú dụng cụ 13 */labTimerRefresh();dirty=true;}if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);},true);
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(!press||e.pointerId!==press.id)return;const p=press;press=null;e.stopImmediatePropagation();labTimerKeyPress(p.key,false);if(type==='pointerup'&&!p.moved){if(p.adj)(p.light?lightTimerNudge:labTimerNudge)(p.adj.field,p.adj.dir,p.slot);else if(p.light)lightTimerCommand(p.key.name,p.slot);else if(p.key&&labTimerExpCommand(p.key.name.toLowerCase()));else if(!labTimerBinding.handleHit(p.object)){ if(!(tn2a.active||tn2b.active||tn2c.active)&&window.bellModel?.onPick) window.bellModel.onPick(15); else labTimerOpen(true); }/* bàn chuẩn bị: bấm thân đồng hồ = mở ghi chú dụng cụ 13 */labTimerRefresh();dirty=true;}if(canvas.hasPointerCapture(e.pointerId))canvas.releasePointerCapture(e.pointerId);},true);
  labTimerRefresh();
  const bytes=Uint8Array.from(atob(timerEl('labTimerGlbData').textContent.trim()),c=>c.charCodeAt(0));
  new GLTFLoader().parse(bytes.buffer,'',g=>{
@@ -1997,9 +1836,10 @@ function standMeter(group,meter){
   });
 }
 glbJobs.push(loadGLB(CO2_PROBE_URL).then(()=>{ const parts=makeCO2Parts(),g=new THREE.Group(); parts.forEach(p=>g.add(p)); standMeter(g,parts[0]); addItem(5,g,[-3.25,0,1.15]); }));
-// Nhíp gắp hạt (chỉ dùng trong Phương án 1, không thuộc 14 dụng cụ ở Bước 1 nên không nạp qua PLACE/EQUIPMENT)
+// Nhíp gắp hạt dùng trong các bàn a và c.
+const TW_TIP=.1*REAL/2;
+const TW_DIP=-1.2,TW_CARRY=-1.05;
 let tweezersModel=null;
-// Đĩa Pêtri có hoạt cảnh 18 s (phương án 2): 0,7–3,8 s giấy hạ vào đĩa · 4,5–7,9 s hạt rơi vào · 9,35–12,45 s giọt nước · 9,6–16,5 s vệt ẩm loang
 // Que diêm đang cháy (thí nghiệm 2c): thân que nằm ngang theo trục Z, đầu que ở phía +Z; mặt phẳng "Lua" là ngọn lửa mọc lên ở đầu que
 let matchGLB=null;
 glbJobs.push(new Promise(res=>loader.load('https://3d-cdn.yoolife.com.vn/QOm6Mjtnv1WACAmywO/QOm6Mjtnv1WACAmywO.glb',g=>{ matchGLB=g.scene; res(); },undefined,e=>{ console.warn('Không tải được GLB',e); res(); })));
@@ -2007,11 +1847,9 @@ let lightShieldModel;
 glbJobs.push(loadGLB('https://3d-cdn.yoolife.com.vn/nO9eMf-m-2NXd1gnhc/nO9eMf-m-2NXd1gnhc.glb')
   .then(model=>{lightShieldModel=model;})
   .catch(error=>{lightShieldModel=null;console.warn('Không tải được chụp che sáng',error);}));
-let petriGLB=null;
 glbJobs.push(loadGLB('https://3d-cdn.yoolife.com.vn/poL3pVfWkZ0GSYCU5l/poL3pVfWkZ0GSYCU5l.glb').then(obj=>{ tweezersModel=wrap(obj,{scale:REAL,center:true}); }));   // file gốc: dài 10 cm nằm theo Z, hai càng mở ra ở -Z (mũi gắp), đầu nối ở +Z — dùng nguyên hướng
 
-/* ---------------- hạt nảy mầm rơi khi đổ vào túi (phương án 1) ----------------
-   Hạt mới nảy mầm: vỏ xanh, mầm phôi nhỏ ở chỗ nứt và rễ mầm trắng ngà; chưa có lá. */
+/* Hạt mới nảy mầm: vỏ xanh, mầm phôi nhỏ ở chỗ nứt và rễ mầm trắng ngà; chưa có lá. */
 const beanCoatGeo=new THREE.SphereGeometry(1,18,12),cotGeo=new THREE.SphereGeometry(1,14,10);
 function taperTube(points,r0,r1,tipColor){
   const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
@@ -2052,25 +1890,7 @@ function stepAnims(dt){
   return anims.length>0;
 }
 
-/* =====================================================================
-   THÍ NGHIỆM 1 · PHƯƠNG ÁN 1 — tương tác trên bàn
-   Bàn chỉ còn: 2 bình tam giác (đã có 50 ml nước vôi trong), đĩa hạt nảy mầm, nhíp gắp, 2 túi vải.
-   Thao tác: kiểm tra bình → kéo nhíp tới đĩa, nhíp tự gắp từng hạt thả vào túi 1 (đủ GRAB_TARGET hạt) → nhấc nút, thả túi, đậy nút (bình 1, rồi bình 2 với túi rỗng)
-   → tua nhanh 2 giờ (nước vôi bình 1 đục dần) → phiếu số 1.
-   Bước 2 có vật lý: hạt rơi theo trọng lực vào túi, nút cao su rơi/nảy trên bàn, túi rơi qua cổ bình và đung đưa theo dây.
-   ===================================================================== */
-const PA1_ORDER=['seed','open1','bag1','close1','open2','bag2','close2','wait','sheet'];
-const PA1_LAYOUT={cup:[0,0,-1.25],flask:[[-.9,0,-.3],[.9,0,-.3]],dish:[-2.25,0,1.55],bag:[[-.45,0,1.55],[.7,0,1.55]],spoon:[-1.35,0,1.55]};   // nhíp nằm nghỉ cách mép phải đĩa hạt (x ≈ -1,84) đủ xa
-const TW_TIP=.1*REAL/2;   // mũi nhíp cách tâm nhíp (gốc cục bộ) bấy nhiêu về phía -Z
-const PA1_VIEW={t:[-.35,.6,.45],fd:.52};
-const WATER_CLOUDY=lin(.96,.96,.96),WATER_TINT=lin(.62,.87,.93),WATER_CLEAR=lin(.9,.97,1);   // nước vôi trong: ánh xanh nhạt khi nhìn qua lớp nước
-const HANG_Y=1.3,POUCH_DROP=.8,HOLD_Y=1.8;   // điểm buộc dây ở cổ bình; túi treo thấp hơn 0,8 (đáy túi ở 0,5 — trên mặt nước 0,32)
-const GRAB_TARGET=window.GRAB_TARGET||6;
-const PA1_FRESH=()=>({i:0,hover:null,twTouched:false,seeded:false,scooped:false,grabCount:0,open:[false,false],bagIn:[false,false],inFlask:[-1,-1],sugBag:0,
-  seedsIn:[0,0],turb:[0,0],waitBad:false,loose:[false,false],hours:0,playing:false});   // loose: nút đặt hờ trên miệng bình (chưa ấn chặt)   // seedsIn: số hạt trong túi treo ở mỗi bình · turb: lượng CO₂ nước vôi đã hấp thụ (giờ-tương đương)
-const pa1={active:false,onChange:null,...PA1_FRESH()};
-let lab=null;
-function pa1Emit(msg){ dirty=true; pa1Sync(); pa1.onChange&&pa1.onChange(msg||null); }
+/* Hạt nảy mầm dùng chung cho các bàn a, b, c. */
 function oneSprout(){
   const g=new THREE.Group(),c=new THREE.Color().copy(lin(...SPROUT_COAT[0])).lerp(lin(...SPROUT_COAT[1]),Math.random());
   const coat=new THREE.Mesh(beanCoatGeo,new THREE.MeshPhysicalMaterial({color:c,roughness:.28,clearcoat:.6,clearcoatRoughness:.3})); coat.scale.set(.034,.029,.045); g.add(coat);
@@ -2092,601 +1912,8 @@ function leaflessSeedDish(wrapped){
 }
 /* Túi vải màn treo trong bình: dài, hẹp, thắt ở miệng; túi có hạt căng phồng lổn nhổn, nhìn rõ hạt qua lớp vải thưa;
    túi rỗng xẹp thành dải mỏng. Gốc toạ độ ở điểm buộc (dưới nút), túi kéo dài xuống tới trên mặt nước. */
-const gauzeMat=new THREE.MeshStandardMaterial({color:lin(.95,.94,.9),roughness:.95,transparent:true,opacity:.72,side:THREE.DoubleSide,depthWrite:false});
-/* Túi lưới đứng, miệng mở hướng lên — dựng từ CHÍNH model túi lưới gốc (cùng lưới, đường may, dây rút).
-   File gốc (đơn vị gốc, ×0,02): hai tấm lưới 30×29 khép sát nhau (luoi_sau z≤0, luoi_truoc z≥0), may kín hai bên (x=±15)
-   và cạnh y=+14,5; mép mở có viền luồn dây rút ở y=−14,5. Lật ngược cho mép mở lên trên rồi kéo hai tấm tách ra:
-   càng gần miệng tách càng rộng, sát đường may bên và đáy thì giữ khép → túi đứng mở miệng hình mắt. */
-const BAG_OPEN=8;   // độ tách của mỗi tấm lưới ở giữa miệng túi (đơn vị gốc)
-const BAG_SIGN={0:-1,1:1,8:1,9:1,10:-1,11:-1};   // tấm/viền thuộc mặt sau (−) hay mặt trước (+); phần còn lại xét theo từng đỉnh
-function bagSpread(x,y){ const t=Math.min(1,Math.max(0,(14.5-y)/29)); return BAG_OPEN*Math.pow(t,.6)*Math.sqrt(Math.max(0,1-(x/15)*(x/15))); }
-function openStandingBag(src){
-  const m=src.clone(true),root=m.children[0];
-  m.position.set(0,0,0); m.rotation.set(Math.PI,0,0);   // mép có dây rút (y gốc −14,5) lên trên
-  (root?root.children:[]).forEach((part,i)=>{
-    if(i>12||!part.isMesh) return;
-    part.geometry=part.geometry.clone(); const pos=part.geometry.attributes.position;
-    for(let k=0;k<pos.count;k++){ const x=pos.getX(k),y=pos.getY(k),z=pos.getZ(k),s=BAG_SIGN[i]??(z>=0?1:-1); pos.setZ(k,z+s*bagSpread(x,y)); }
-    pos.needsUpdate=true; part.geometry.computeVertexNormals(); part.geometry.computeBoundingBox(); part.geometry.computeBoundingSphere();
-  });
-  const g=new THREE.Group(); g.add(m); g.updateMatrixWorld(true);
-  const b=new THREE.Box3().setFromObject(m);
-  m.position.set(-(b.min.x+b.max.x)/2,-b.min.y,-(b.min.z+b.max.z)/2); g.updateMatrixWorld(true);   // đáy (đường may kín) chạm mặt bàn
-  const pb=new THREE.Box3(); if(root) [root.children[0],root.children[1]].forEach(p=>p&&pb.expandByObject(p));
-  g.userData.mouth=pb.isEmpty()?.58:pb.max.y;   // độ cao miệng túi
-  shadowsFor(g); return g;
-}
-/* chỗ một hạt nằm trong túi lưới đứng: hạt kẹt giữa hai tấm lưới khép dần về đáy, xếp lớp từ dưới lên */
-function standBagSpot(sk,H,n){
-  const h=.11+Math.floor(n/3)*.05,x=(Math.random()-.5)*.26,half=.02*bagSpread(x/.02,14.5-29*h/H)*.5;
-  return new THREE.Vector3(sk.x+x,sk.y+h,sk.z+(Math.random()*2-1)*half);
-}
-/* chỗ một hạt nằm trong túi lưới nằm phẳng (toạ độ cục bộ của túi): giữa hai tấm lưới, không đè lên mặt trên */
-function flatBagSpot(){ return new THREE.Vector3(-.03+(Math.random()-.5)*.36,.045+(Math.random()-.5)*.012,-.18+Math.random()*.26); }
-const SEED_YAW=()=>(Math.random()<.5?1:-1)*Math.PI/2+(Math.random()-.5)*.5;   // rễ mầm nằm dọc theo bề rộng túi, không đâm ra ngoài
-function gauzeSack(full){
-  const g=new THREE.Group(),prof=[[.035,0],[.06,-.04],[.1,-.16],[.125,-.36],[.13,-.56],[.115,-.68],[.07,-.75],[0,-.77]];
-  const geo=new THREE.LatheGeometry(prof.map(p=>new THREE.Vector2(...p)),28,0,Math.PI*2);
-  const pos=geo.attributes.position,v=new THREE.Vector3();
-  for(let i=0;i<pos.count;i++){      // vải nhăn: túi có hạt lổn nhổn theo hạt bên trong, túi rỗng gợn nhẹ
-    v.fromBufferAttribute(pos,i); const a=Math.atan2(v.z,v.x),bump=full?.09*Math.sin(a*6+v.y*31)*Math.cos(v.y*23+a*2):.04*Math.sin(v.y*40+a*3);
-    v.x*=1+bump; v.z*=(1+bump)*(full?.55:.16); pos.setXYZ(i,v.x,v.y,v.z);
-  }
-  geo.computeVertexNormals();
-  const sack=new THREE.Mesh(geo,gauzeMat); sack.renderOrder=1; sack.position.y=-.04; g.add(sack);
-  g.userData.seeds=new THREE.Group(); g.add(g.userData.seeds);   // hạt bên trong được đổ vào lúc thả túi (đúng số hạt đã gắp), xem fillPouchSeeds
-  return g;
-}
-/* Đổ n hạt (đúng số hạt đã gắp bằng nhíp) vào túi treo trong bình 1: xếp 2 hạt một lớp từ cổ túi xuống,
-   lòng túi ở đoạn này rộng ~±0,1 (x) và ~±0,06 (z, túi dẹt). Thứ tự xoay YXZ: chúc rễ thẳng xuống TRƯỚC rồi mới xoay
-   quanh trục đứng, nên rễ mầm luôn dọc theo thân túi, không đâm ngang xuyên ra ngoài vải. */
-function fillPouchSeeds(n,k=0){
-  const grp=lab&&lab.sacks&&lab.sacks[k].full.userData.seeds; if(!grp) return; grp.clear();
-  for(let i=0;i<n;i++){
-    const sd=oneSprout(),layer=Math.floor(i/2),side=i%2?1:-1;
-    sd.scale.setScalar(.85); sd.rotation.order='YXZ';
-    sd.rotation.set(Math.PI/2+(Math.random()-.5)*.3,Math.random()*Math.PI*2,(Math.random()-.5)*.3);
-    sd.position.set(side*(.035+Math.random()*.015),-.25-layer*.15+(Math.random()-.5)*.03,(Math.random()-.5)*.025);
-    grp.add(sd);
-  }
-}
-/* Thìa thuỷ tinh: bát thìa bầu dục + cán dẹt hơi cong; hạt xúc được xếp sẵn trong lòng thìa (ẩn khi chưa xúc) */
-function glassSpoon(){
-  const g=new THREE.Group();
-  const bowl=new THREE.Mesh(new THREE.SphereGeometry(1,36,20,0,Math.PI*2,Math.PI*.5,Math.PI*.5),spoonGlass);
-  bowl.scale.set(.17,.055,.115); bowl.position.y=.058; g.add(bowl);
-  const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.02,10,48),spoonGlass);
-  rim.rotation.x=Math.PI/2; rim.scale.set(.17,.115,1); rim.position.y=.058; g.add(rim);
-  const pts=[[.15,.06,0],[.3,.082,0],[.52,.085,0],[.72,.062,0],[.88,.038,0]].map(p=>new THREE.Vector3(...p));
-  const handle=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),48,.024,12,false),spoonGlass);
-  handle.scale.z=.5; g.add(handle);
-  const tip=new THREE.Mesh(new THREE.SphereGeometry(.024,12,10),spoonGlass);
-  tip.position.set(.88,.038,0); tip.scale.z=.5; g.add(tip);
-  const pile=new THREE.Group();
-  for(let i=0;i<14;i++){
-    const s=oneSprout(),a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());
-    s.position.set(Math.cos(a)*r*.1,.014+Math.random()*.03,Math.sin(a)*r*.065);
-    s.rotation.set(Math.PI/2+(Math.random()-.5)*.7,Math.random()*6,(Math.random()-.5)*.7);
-    s.scale.setScalar(.72); pile.add(s);
-  }
-  pile.visible=false; g.add(pile); g.userData.pile=pile;
-  shadowsFor(g);
-  return g;
-}
-function buildLab(){
-  if(lab) return lab;
-  const flasks=(items[3]||[]).slice().sort((a,b)=>a.userData.home.x-b.userData.home.x),bag=items[9]&&items[9][0],dish=items[12]&&items[12][0];
-  if(flasks.length<2||!bag||!dish) return null;
-  // 50 ml nước vôi trong (theo SGK): mặt nước ở y=0,137 — tích phân thể tích lòng bình (÷9,2³) ra ≈50 ml; trước đây cao tới 0,32 ≈ 150 ml
-  const waterSurface={y:.137,radius:.397};
-  const waterGeo=new THREE.LatheGeometry([[0,.062],[.405,.062],[.41,.1],[waterSurface.radius,waterSurface.y],[0,waterSurface.y]].map(p=>new THREE.Vector2(...p)),48);
-  const L={flasks,bag:[bag],dish,stoppers:[],waters:[],pouches:[],rings:[],seeds:[]};
-  flasks.forEach((f,k)=>{
-    // nút cao su nằm chung khối với bình → gom các mặt vật liệu "Cork" thành một vật riêng để nhấc ra được
-    const st=new THREE.Group(),body=f.children[0],corks=[]; body.add(st); f.updateMatrixWorld(true);
-    f.traverse(o=>{ if(o.isMesh&&/cork|nut cao su/i.test(o.material.name||o.name||'')) corks.push(o); }); corks.forEach(m=>st.attach(m));
-    st.userData.closed=st.position.clone(); st.userData.home=body; L.stoppers.push(st);
-    f.traverse(o=>{ if(o.isMesh&&o.material===glass){ o.material=glassThin; o.renderOrder=3; } });   // kính vẽ sau túi vải (cùng là vật trong suốt)
-    // Nước không màu; độ dày quang học khớp lớp nước thực tế, tránh hấp thụ màu quá mạnh.
-    const w=new THREE.Mesh(waterGeo,new THREE.MeshPhysicalMaterial({color:WATER_CLEAR.clone(),roughness:.02,metalness:0,transmission:1,thickness:waterSurface.y-.062,ior:1.333,attenuationColor:WATER_TINT.clone(),attenuationDistance:.45,specularIntensity:1,envMapIntensity:1}));
-    // Chỉ nhấn nhẹ mép nước; mặt khối nước đã có phản chiếu vật lý.
-    // Không phủ thêm đĩa trắng lên mặt nước vì sẽ khiến nước trong trông đục ngay từ đầu.
-    const meniscus=new THREE.Mesh(new THREE.TorusGeometry(waterSurface.radius-.005,.005,8,64),new THREE.MeshBasicMaterial({color:0xf2fbfa,transparent:true,opacity:.35,depthWrite:false}));
-    meniscus.material.opacity=.7; meniscus.rotation.x=Math.PI/2; meniscus.position.y=waterSurface.y+.002; w.add(meniscus);
-    // mặt nước: lớp mỏng bóng, hơi xanh, phản chiếu ánh sáng → nhìn ra ngay có nước trong bình
-    const surf=new THREE.Mesh(new THREE.CircleGeometry(waterSurface.radius-.006,64),new THREE.MeshPhysicalMaterial({color:lin(.6,.86,.93),roughness:.04,clearcoat:1,clearcoatRoughness:.03,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}));
-    surf.rotation.x=-Math.PI/2; surf.position.y=waterSurface.y+.001; surf.renderOrder=2; w.add(surf); w.userData.surf=surf;
-    w.visible=false; f.add(w); L.waters.push(w);
-    // túi treo: điểm buộc (pivot) ở cổ bình, túi + dây quay quanh điểm đó như con lắc
-    const pivot=new THREE.Group(); pivot.position.set(0,HANG_Y,0);
-    // mỗi bình có sẵn cả túi căng hạt lẫn túi rỗng: túi hạt treo vào bình nào cũng được (vai trò theo việc học sinh làm)
-    const sackF=gauzeSack(true),sackE=gauzeSack(false); sackE.visible=false; pivot.add(sackF,sackE); (L.sacks=L.sacks||[])[k]={full:sackF,empty:sackE};
-    // dây buộc miệng túi kẹp dưới nút, vắt qua miệng bình ra ngoài (như ảnh thật)
-    pivot.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0,-.04,0],[.06,.08,.02],[.115,.15,.03],[.15,.13,.04],[.19,-.05,.06],[.23,-.32,.07]].map(p=>new THREE.Vector3(...p))),40,.005,6),mat([.95,.95,.92],.8)));
-    pivot.userData={vy:0,ax:0,az:0,vax:0,vaz:0,moving:false}; pivot.visible=false; shadowsFor(pivot); f.add(pivot); L.pouches.push(pivot);
-  });
-  // nhíp gắp hạt từ đĩa (chỉ dùng ở phương án 1) — gắp từng hạt một, không múc cả nắm như thìa trước đây
-  const sp=tweezersModel?tweezersModel.clone(true):glassSpoon();
-  const grip=new THREE.Group(); grip.position.set(0,.025,-TW_TIP+.005); sp.add(grip); sp.userData.pile=grip;   // giữa hai càng, sát mũi nhíp; hạt đang gắp gắn tạm vào đây
-  sp.userData=Object.assign(sp.userData,{item:15,home:new THREE.Vector3(...PA1_LAYOUT.spoon),lift:0,extra:true,foot:[-.06,.06,-.58,.58]});
-  sp.position.copy(sp.userData.home); sp.visible=false; scene.add(sp); draggables.push(sp); L.spoon=sp;
-  L.filled=0;      // số hạt đã chui vào túi 1 → túi phồng dần
-  bag.children[0].traverse(o=>{ if(o.isMesh){ o.material=o.material.clone(); Object.assign(o.material,{transparent:true,opacity:.62,depthWrite:false}); o.renderOrder=1; } });   // vải màn hơi trong
-  L.inside=new THREE.Group(); bag.add(L.inside);      // hạt đã vào túi 1 (nằm trong lòng túi)
-  // túi 1 "đứng" trên bàn khi hứng hạt (model gốc chỉ là mảnh vải phẳng, không đứng được) — dùng lại hình bao vải (gauzeSack) vốn có miệng ở gốc, đáy nhọn chúc xuống, đặt gốc cao hơn mặt bàn bằng chiều cao bao để đáy chạm bàn, miệng hướng lên
-  const standSack=openStandingBag(bag.children[0].children[0]); standSack.visible=false; scene.add(standSack); L.standSack=standSack; L.standSackH=standSack.userData.mouth;
-  // túi vải thứ hai (bình 2, không có hạt)
-  const bag2=new THREE.Group(); bag2.add(bag.children[0].clone(true)); bag2.userData={item:9,home:new THREE.Vector3(),lift:0,extra:true,foot:bag.userData.foot.slice()}; bag2.visible=false; scene.add(bag2); draggables.push(bag2); L.bag.push(bag2);
-  for(let k=0;k<2;k++){ const r=new THREE.Mesh(new THREE.RingGeometry(.52,.6,64),new THREE.MeshBasicMaterial({color:0xd8ff64,transparent:true,opacity:.8,visible:false,depthWrite:false,side:THREE.DoubleSide})); r.rotation.x=-Math.PI/2; r.position.y=.125; r.visible=false; r.renderOrder=2; scene.add(r); L.rings.push(r); }
-  /* cốc nước vôi để hở (đối chứng không khí): CO₂ trong không khí chỉ ≈ 0,04 % → sau 2 giờ chỉ có váng mỏng trên mặt, phần dưới vẫn trong */
-  const cupSrc=items[4]&&items[4][0];
-  if(cupSrc){
-    const cup=cupSrc.clone(true); cup.userData={}; cup.position.set(0,0,0); cup.rotation.set(0,0,0); cup.updateMatrixWorld(true);
-    cup.traverse(o=>{ if(o.isMesh&&o.material===glass){ o.material=glassThin; o.renderOrder=3; } });
-    const b=new THREE.Box3().setFromObject(cup),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
-    const r=Math.min(sz.x,sz.z)*.43,y0=b.min.y+sz.y*.05,h=sz.y*.3;   // ≈ 50 ml trong cốc 250 ml
-    const w=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48),new THREE.MeshPhysicalMaterial({color:WATER_CLEAR.clone(),roughness:.02,transmission:1,thickness:h,ior:1.333,attenuationColor:WATER_TINT.clone(),attenuationDistance:.45,transparent:true,opacity:.9}));
-    w.position.set(c.x,y0+h/2,c.z); w.renderOrder=2; cup.add(w);
-    const film=new THREE.Mesh(new THREE.CircleGeometry(r-.004,48),new THREE.MeshPhysicalMaterial({color:WATER_CLOUDY.clone(),roughness:.6,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
-    film.rotation.x=-Math.PI/2; film.position.set(c.x,y0+h+.002,c.z); film.renderOrder=2; cup.add(film);
-    cup.position.set(...PA1_LAYOUT.cup); cup.visible=false; shadowsFor(cup); scene.add(cup); L.cup=cup; L.cupFilm=film;
-  }
-  lab=L; return L;
-}
-/* ---- thao tác tự do: mục tiêu tự đánh dấu theo trạng thái; "việc gợi ý" (một tên trong PA1_ORDER) chỉ dùng cho vòng sáng, Làm nhanh và camera ---- */
-/* vai trò theo việc học sinh làm: túi hạt treo ở bình nào thì đó là bình thí nghiệm, bình có túi rỗng là đối chứng (mặc định gợi ý bình 1 / bình 2) */
-const pa1FlaskOf=b=>pa1.inFlask.indexOf(b);
-function pa1Goals(){
-  const s=pa1;
-  return [
-    {k:'seed',t:`Gắp ${GRAB_TARGET} hạt nảy mầm vào túi vải 1`,done:s.grabCount>=GRAB_TARGET},
-    ...[0,1].map(b=>{ const k=pa1FlaskOf(b); return {k:'b'+(b+1),t:b?'Treo túi rỗng vào bình còn lại, đậy kín':'Treo túi hạt vào một bình, đậy kín',
-      done:k>=0&&!s.open[k]&&!s.loose[k],bad:k>=0&&s.loose[k]?`Nút bình ${k+1} đậy chưa chặt – bấm vào nút để ấn chặt`:''}; }),
-    {k:'wait',t:'Chờ 2 giờ, quan sát nước vôi trong',done:s.hours>=2,bad:s.waitBad?'Lúc chờ, bình chưa treo túi hoặc chưa đậy kín – bấm ⟲ để làm lại':''},
-  ];
-}
-function pa1Suggest(){
-  const s=pa1,g=pa1Goals().find(x=>!x.done);if(!g)return 'sheet';
-  if(g.k==='seed')return 'seed';
-  if(g.k==='wait')return 'wait';
-  const b=g.k==='b1'?0:1,at=pa1FlaskOf(b),k=at>=0?at:[b,1-b].find(j=>s.inFlask[j]<0);s.sugBag=b;
-  if(k===undefined)return 'wait';
-  return at<0?(s.open[k]?`bag${k+1}`:`open${k+1}`):`close${k+1}`;
-}
-const pa1Action=()=>pa1Suggest();
-function pa1Sync(){ pa1.i=Math.max(0,PA1_ORDER.indexOf(pa1Suggest())); }
-const flaskOf=a=>a.endsWith('2')?1:0;
-function setTurbidity(){
-  if(!lab) return;
-  // Nhịp minh hoạ cho mốc quan sát 1–2 giờ của bài, không phải mô hình động học thực nghiệm.
-  // Giữ trong 45 phút đầu, sau đó tăng độ đục êm và đạt mức rõ nhất ở 2 giờ.
-  const lev=h=>{ const p=Math.max(0,Math.min(1,(h-.75)/1.25)); return p*p*(3-2*p); };
-  // Vẩn trắng bán trong: giảm độ xuyên sáng vừa phải, giữ mặt nước bóng.
-  // Không tăng hấp thụ màu để giả độ đục: cách đó làm đáy vàng và mặt nước trắng đặc.
-  const set=(w,t)=>{
-    const m=w.material;
-    m.transmission=1-.17*t;
-    m.roughness=.02+.06*t;
-    m.color.copy(WATER_CLEAR).lerp(WATER_CLOUDY,t);
-    m.attenuationColor.copy(WATER_TINT);
-    m.attenuationDistance=.45+1.5*t;   // vẩn đục: bớt ánh xanh
-    if(w.userData.surf){ w.userData.surf.material.color.copy(lin(.6,.86,.93)).lerp(WATER_CLOUDY,t); w.userData.surf.material.opacity=.16+.27*t; }
-  };
-  set(lab.waters[0],lev(pa1.turb[0])); set(lab.waters[1],lev(pa1.turb[1]));
-  if(lab.cupFilm) lab.cupFilm.material.opacity=.5*Math.min(1,pa1.hours/2);   // cốc để hở: váng mỏng dần trên mặt
-}
-function reseatStopper(k){ const st=lab.stoppers[k]; if(st.parent!==st.userData.home) st.userData.home.attach(st); st.rotation.set(0,0,0); st.userData.fall=null; st.userData.held=false; }
-/* đặt toàn bộ hình ảnh theo trạng thái (dùng khi vào lại phương án 1) */
-function pa1Apply(){
-  const L=lab; if(!L) return;
-  draggables.forEach(g=>{ const n=g.userData.item; g.visible=n===3||n===12||n===9||n===15; });   // 15: nhíp gắp (không thuộc bàn chuẩn bị)
-  if(L.spoon){ const sp=L.spoon; sp.visible=true; sp.position.set(...PA1_LAYOUT.spoon); sp.rotation.set(0,0,0); Object.assign(sp.userData,{lift:0,wob:0,rx:0,rz:0,scripted:false}); sp.userData.pile.visible=!!pa1.scooped; }
-  L.flasks.forEach((f,k)=>{ f.userData.home0=f.userData.home0||f.userData.home.clone(); f.userData.home.set(...PA1_LAYOUT.flask[k]); f.position.copy(f.userData.home); f.rotation.set(0,0,0); f.userData.wob=0; f.userData.rx=0; f.userData.rz=0; });
-  L.dish.userData.home0=L.dish.userData.home0||L.dish.userData.home.clone(); L.dish.userData.home.set(...PA1_LAYOUT.dish); L.dish.position.copy(L.dish.userData.home); L.dish.rotation.set(0,0,0); L.dish.userData.scripted=false;
-  L.bag.forEach((b,k)=>{ b.userData.home0=b.userData.home0||b.userData.home.clone(); b.userData.home.set(...PA1_LAYOUT.bag[k]); b.position.copy(b.userData.home); b.visible=!pa1.bagIn[k]; });
-  L.waters.forEach(w=>w.visible=true); if(L.cup) L.cup.visible=true;
-  L.stoppers.forEach((s,k)=>{ reseatStopper(k); s.position.copy(pa1.open[k]?stopperAside(k):s.userData.closed); if(!pa1.open[k]&&pa1.loose[k]) pa1LoosePose(k); });
-  [0,1].forEach(k=>{ pa1PouchKind(k); if(pa1.inFlask[k]===0) fillPouchSeeds(pa1.seedsIn[k]||GRAB_TARGET,k); });
-  L.pouches.forEach((p,k)=>{ p.visible=pa1.inFlask[k]>=0; p.position.y=HANG_Y; p.rotation.set(0,0,0); Object.assign(p.userData,{vy:0,ax:0,az:0,vax:0,vaz:0,moving:false}); });
-  L.seeds.length=0;
-  setBagPuff(pa1.seeded?1:0); L.inside.visible=pa1.seeded;
-  
-  setTurbidity(); pa1Rings();
-}
-function pa1LoosePose(k){ const st=lab.stoppers[k]; st.position.y+=.07; st.rotation.z=.18; }   // nút đặt hờ: nhô cao, nghiêng
-function stopperAside(k){ const s=lab.stoppers[k].userData.closed,dx=.62*(k?1:-1),dz=.9; return [s.x+dz,s.y-1.32,s.z-dx]; }   // nút gắn trong thân bình đã quay -90° quanh Y: lệch (dx,dz) trên bàn = (dz,-dx) trong toạ độ thân bình
-function stopperWorld(k){ const st=lab.stoppers[k]; st.updateMatrixWorld(true); return new THREE.Box3().setFromObject(st).getCenter(new THREE.Vector3()); }
-/* Khi hứng hạt (bước 'seed'), đổi hiển thị túi 1 từ mảnh vải phẳng (nằm trên bàn) sang hình bao vải đứng, miệng hướng lên,
-   đủ chỗ cho hạt rơi vào nhìn thấy được; các bước còn lại (đậy nút, treo vào bình…) vẫn dùng túi phẳng kéo-thả như cũ. */
-function updateStandSack(){
-  const L=lab; if(!L||!L.standSack) return;
-  const show=pa1.active&&pa1.grabCount<GRAB_TARGET&&!pa1.bagIn[0];
-  L.standSack.visible=show;
-  const b0=L.bag[0];
-  if(show){
-    const home=b0.userData.home||b0.position;
-    L.standSack.position.set(home.x,home.y,home.z);   // gốc ở đáy túi → đáy đặt trên mặt bàn, miệng ở độ cao L.standSackH
-    if(b0) b0.visible=false;
-    if(L.inside.parent!==L.standSack) L.standSack.attach(L.inside);   // attach (không phải add): giữ nguyên vị trí thế giới của hạt đã rơi, tránh hạt bị giật khi đổi vật cha
-  }else{
-    if(b0){ b0.visible=!pa1.bagIn[0]; }
-    if(L.inside.parent!==b0){   // về lại túi phẳng: xếp các hạt nằm trong lòng túi phẳng (vị trí trong túi đứng cao hơn, không còn hợp)
-      b0.add(L.inside); L.inside.position.set(0,0,0); L.inside.rotation.set(0,0,0);
-      L.inside.children.forEach(m=>{ m.position.copy(flatBagSpot()); m.rotation.set((Math.random()-.5)*.3,SEED_YAW(),(Math.random()-.5)*.3); });
-    }
-  }
-}
-// Không còn vòng gợi ý trên bàn: đích chỉ hiện (vòng nét đứt xanh) khi học sinh đang cầm vật — xem guide() / layoutGuide()
-function pa1Rings(){
-  const L=lab; if(!L) return; L.rings.forEach(r=>r.visible=false);
-  updateStandSack();
-}
-function pa1Next(msg){ pa1Sync(); pa1Rings(); pa1Emit(msg); }   // sau mỗi thao tác: tính lại việc gợi ý theo trạng thái
-let pa1Busy=false;      // đang chạy một chuỗi vật lý (đổ hạt / túi rơi / nút rơi)
 
-/* ---- nhíp gắp: hạ xuống đĩa gắp MỘT hạt, bay tới túi, thả rơi vào túi — tự lặp lại đủ GRAB_TARGET lần sau một lần kéo ---- */
-/* vị trí mũi nhíp (điểm kẹp) so với tâm nhíp khi nhíp nghiêng góc a quanh trục X (a<0: mũi chúc xuống) */
-function tipOffset(a){ const g=lab.spoon.userData.pile.position; return [g.y*Math.cos(a)-g.z*Math.sin(a),g.y*Math.sin(a)+g.z*Math.cos(a)]; }
-const TW_DIP=-1.2,TW_CARRY=-1.05,TW_HOLD=1.0;   // góc chúc mũi khi gắp; góc cầm khi mang hạt (tay cầm hướng lên trên); độ cao tâm nhíp khi đang kẹp hạt
-function scoopSeeds(auto){
-  const L=lab; if(!L||pa1Busy) return;
-  const sp=L.spoon,d=L.dish,[ty,tz]=tipOffset(TW_DIP); pa1Busy=true; sp.userData.scripted=true;
-  // chúc mũi nhíp xuống mặt lớp hạt giữa đĩa; thân nhíp chếch lên trên, không xuyên qua thành đĩa
-  animateTo(sp,[d.position.x,.3-ty,d.position.z-tz],.45,()=>{
-    const seed=oneSprout(); seed.scale.setScalar(.85); seed.position.set(0,0,0); seed.rotation.set(0,Math.PI/2,0);   // hạt nằm ngang chắn qua hai càng, nửa trước lộ ra ngoài mũi nhíp
-    sp.userData.pile.clear(); sp.userData.pile.add(seed); sp.userData.pile.visible=true; pa1.scooped=true;   // một hạt kẹp ở đầu nhíp
-    // nhấc ra hẳn bên ngoài đĩa (mép phải đĩa ở x ≈ tâm + .61), nằm ngang lại, vẫn cầm trên tay
-    const [hy,hz]=tipOffset(TW_CARRY);
-    animateTo(sp,[d.position.x+.8,TW_HOLD,d.position.z-hz+.1],.45,()=>{
-      sp.userData.scripted=false; sp.userData.lift=TW_HOLD; sp.userData.tilt=TW_CARRY; sp.userData.rx=TW_CARRY;   // giữ ở độ cao cầm tay, không rơi xuống bàn khi còn kẹp hạt
-      pa1Busy=false; pa1Rings();
-      pa1Emit(auto?null:{ok:'Đã gắp một hạt nảy mầm bằng nhíp.'});   // tự gắp liên tục: không báo từng lần kẹp
-      if(auto) pa1Do();
-    },.12,TW_CARRY);
-  },.15,TW_DIP);
-}
-function startPourSpoon(){
-  const L=lab; if(!L||pa1Busy||L.spoonPour) return;
-  const sp=L.spoon,b=L.bag[0]; pa1Busy=true;
-  sp.userData.scripted=true; sp.userData.lift=0; sp.userData.tilt=0;
-  L.rings.forEach(r=>r.visible=false);
-  const sk=L.standSack&&L.standSack.visible?L.standSack.position:null,top=sk||b.position,mouth=sk?sk.y+L.standSackH:.2;
-  const [hy,hz]=tipOffset(TW_CARRY);
-  animateTo(sp,[top.x,mouth+.15-hy,top.z-hz],.5,()=>{ L.spoonPour={phase:'drop',t:0,spawned:false}; },.2,TW_CARRY);   // mũi nhíp ngay trên miệng túi, thân nhíp chĩa về phía người xem (không đè lên bình)
-}
-function stepSpoonPour(dt){
-  const L=lab,P=L&&L.spoonPour; if(!P) return false;
-  const sp=L.spoon,b=L.bag[0]; P.t+=dt;
-  if(P.phase==='drop'){
-    if(!P.spawned&&P.t>=.1){      // nhíp mở ra, thả hạt đang kẹp rơi xuống túi
-      P.spawned=true; pa1.scooped=false;
-      const tipWorld=new THREE.Vector3(); sp.userData.pile.getWorldPosition(tipWorld);
-      sp.userData.pile.clear(); sp.userData.pile.visible=false;
-      const s=oneSprout(),start=tipWorld.clone(); s.scale.setScalar(.85);
-      const sk=L.standSack&&L.standSack.visible?L.standSack.position:null;
-      const tgt=sk?new THREE.Vector3(sk.x,sk.y+L.standSackH-.15,sk.z):new THREE.Vector3(b.position.x+(Math.random()-.5)*.3,.12,b.position.z+(Math.random()-.5)*.2+.1),T=.36;   // rơi thẳng vào miệng túi đứng
-      const v=new THREE.Vector3((tgt.x-start.x)/T,(tgt.y-start.y+.5*GRAVITY*T*T)/T,(tgt.z-start.z)/T);
-      s.position.copy(start); s.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6); scene.add(s);
-      L.seeds.push({m:s,v,spin:new THREE.Vector3((Math.random()-.5)*14,(Math.random()-.5)*14,(Math.random()-.5)*14),rest:false,bounced:false});
-    }
-    if(P.spawned) P.phase='settle';
-  }
-  else if(P.phase==='settle'&&L.seeds.every(s=>s.rest)){
-    L.spoonPour=null; L.seeds.length=0; pa1Busy=false; sp.userData.scripted=false; wake(b);
-    pa1.grabCount=(pa1.grabCount||0)+1;
-    const done=pa1.grabCount>=GRAB_TARGET;
-    if(!done&&pa1.active){ pa1Emit({ok:`Đã thả hạt thứ ${pa1.grabCount} vào túi (${pa1.grabCount}/${GRAB_TARGET}).`}); scoopSeeds(true); return true; }   // chưa đủ hạt: nhíp tự quay lại đĩa gắp tiếp
-    animateTo(sp,sp.userData.home.toArray(),.5,()=>{
-      if(done){ pa1.seeded=true; pa1Next({ok:`Đã gắp đủ ${GRAB_TARGET} hạt nảy mầm vào túi vải 1.`}); }
-      else{ pa1Rings(); pa1Emit({ok:`Đã thả hạt thứ ${pa1.grabCount} vào túi (${pa1.grabCount}/${GRAB_TARGET}).`}); }
-    });
-  }
-  return true;
-}
-/* độ phồng của túi 1 (0 = xẹp, 1 = đầy hạt): kéo dày túi theo chiều cao, hơi co mép lại như vải bị căng */
-const BAG_PUFF=1.2;
-function setBagPuff(f){ if(!lab) return; const w=lab.bag[0].children[0]; w.userData.puff=f; w.scale.set(1-.06*f,1+BAG_PUFF*f,1-.06*f); }
-/* hạt bay theo đường ném xiên tới miệng túi, chạm miệng thì trượt vào trong (thu nhỏ dần, khuất hẳn) */
-function stepSeeds(dt){
-  const L=lab; if(!L||!L.seeds.length) return false;
-  const b=L.bag[0],w=b.children[0];
-  for(const s of L.seeds){
-    if(s.rest) continue;
-    if(s.in){        // trượt qua miệng túi vào lòng túi, nằm lại bên trong
-      s.t+=dt; const k=Math.min(1,s.t/.3),e=k*(2-k);
-      s.m.position.lerpVectors(s.from,s.to,e); s.m.rotation.x+=(s.rx-s.m.rotation.x)*.2; s.m.rotation.z+=(s.rz-s.m.rotation.z)*.2;
-      if(k>=1){ s.rest=true; L.inside.attach(s.m); L.inside.visible=true; L.filled++; }
-      continue;
-    }
-    s.v.y-=GRAVITY*dt; s.m.position.addScaledVector(s.v,dt);
-    s.m.rotation.x+=s.spin.x*dt; s.m.rotation.y+=s.spin.y*dt; s.m.rotation.z+=s.spin.z*dt;
-    const sk=L.standSack&&L.standSack.visible?L.standSack.position:null;   // túi đang đứng: hạt lọt qua miệng, nằm trên đáy túi
-    const mouthY=sk?sk.y+L.standSackH:.1*w.scale.y+.02;
-    if(s.m.position.y<=mouthY&&s.v.y<0){
-      s.in=true; s.t=0; s.from=s.m.position.clone(); s.rx=(Math.random()-.5)*.3; s.rz=(Math.random()-.5)*.3; s.m.rotation.y=SEED_YAW();
-      s.to=sk?standBagSpot(sk,L.standSackH,L.filled):flatBagSpot().add(b.position);
-    }
-  }
-  // túi phồng dần theo số hạt đã vào
-  const target=Math.min(1,L.filled/18),cur=w.userData.puff||0;
-  if(Math.abs(target-cur)>.002){ setBagPuff(cur+(target-cur)*(1-Math.exp(-dt*8))); }
-  return true;
-}
-
-/* ---- túi rơi vào bình: rơi tự do qua cổ bình, dây căng thì giật lại (nảy) rồi đung đưa như con lắc ---- */
-function pa1PouchKind(k){ const b=pa1.inFlask[k],S=lab.sacks[k]; S.full.visible=b===0; S.empty.visible=b===1; }
-/* túi bi (0 túi hạt, 1 túi rỗng) rơi vào bình k */
-function dropPouch(k,bi=k){
-  const L=lab,b=L.bag[bi],p=L.pouches[k]; pa1Busy=true;
-  b.visible=false; pa1.bagIn[bi]=true; pa1.inFlask[k]=bi; pa1.seedsIn[k]=bi===0?pa1.grabCount:0; pa1PouchKind(k);
-  if(bi===0) fillPouchSeeds(pa1.grabCount||GRAB_TARGET,k);   // túi hạt chứa đúng số hạt đã gắp; túi rỗng (đối chứng) không có hạt
-  p.visible=true; p.position.y=HANG_Y+.95; p.rotation.set(0,0,0);
-  Object.assign(p.userData,{vy:0,ax:(Math.random()-.5)*.1,az:(Math.random()-.5)*.1,vax:0,vaz:0,moving:true,caught:false,k,bag:bi});
-}
-function stepPouches(dt){
-  const L=lab; if(!L) return false; let any=false;
-  L.pouches.forEach((p,k)=>{
-    const u=p.userData; if(!p.visible||!u.moving) return; any=true;
-    u.vy-=GRAVITY*dt; p.position.y+=u.vy*dt;
-    if(p.position.y<=HANG_Y){         // dây căng: giật lại, truyền một phần động năng sang dao động ngang
-      p.position.y=HANG_Y;
-      if(u.vy<-.5){ const kick=Math.min(1.6,-u.vy*.35); u.vax+=(Math.random()-.5)*kick; u.vaz+=(Math.random()<.5?-1:1)*kick*.8; u.vy=-u.vy*.18;
-        if(!u.caught){ u.caught=true; pa1Busy=false; pa1Next({ok:`${u.bag?'Túi rỗng':'Túi hạt'} đã treo trong bình ${k+1}. Đậy nút lại.`}); } }
-      else u.vy=0;
-    }
-    // con lắc: góc lệch bị giới hạn bởi thành cổ bình
-    const w2=GRAVITY/POUCH_DROP;
-    u.vax+=(-w2*Math.sin(u.ax)-1.6*u.vax)*dt; u.vaz+=(-w2*Math.sin(u.az)-1.6*u.vaz)*dt;
-    u.ax+=u.vax*dt; u.az+=u.vaz*dt;
-    const lim=.13; if(Math.abs(u.ax)>lim){ u.ax=Math.sign(u.ax)*lim; u.vax*=-.4; } if(Math.abs(u.az)>lim){ u.az=Math.sign(u.az)*lim; u.vaz*=-.4; }
-    p.rotation.x=u.ax; p.rotation.z=u.az;
-    if(u.caught&&Math.abs(u.vy)<.01&&Math.abs(u.vax)+Math.abs(u.vaz)<.01&&Math.abs(u.ax)+Math.abs(u.az)<.004){ u.moving=false; p.rotation.set(0,0,0); }
-  });
-  return any;
-}
-
-/* ---- nút cao su: cầm nhấc lên theo con trỏ; thả trên bàn thì rơi + nảy; thả đúng miệng bình thì tụt vào cổ bình ---- */
-const holdPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-HOLD_Y),holdHit=new THREE.Vector3();
-function stopperOf(obj){ if(!lab) return -1; for(let k=0;k<2;k++){ let o=obj; while(o){ if(o===lab.stoppers[k]) return k; o=o.parent; } } return -1; }
-let stopDrag=null;
-function stopperDown(k,e){
-  if(pa1Busy||anims.length) return true;
-  pa1.loose[k]=false;
-  const st=lab.stoppers[k]; reseatStopper(k); scene.attach(st);
-  const c=stopperWorld(k); aim(e); raycaster.ray.intersectPlane(holdPlane,holdHit);
-  stopDrag={k,off:c.clone().sub(st.position),x0:e.clientX,y0:e.clientY,moved:0,tx:c.x,tz:c.z,wasOpen:pa1.open[k]};   // nút bay lên nằm ngay dưới con trỏ
-  st.userData.held=true; canvas.style.cursor='grabbing'; return true;
-}
-function stopperMove(e){
-  if(!stopDrag) return false;
-  aim(e); if(!raycaster.ray.intersectPlane(holdPlane,holdHit)) return true;
-  stopDrag.tx=Math.max(TABLE_EDGE.x0+.2,Math.min(TABLE_EDGE.x1-.2,holdHit.x));
-  stopDrag.tz=Math.max(TABLE_EDGE.z0+.2,Math.min(TABLE_EDGE.z1-.2,holdHit.z));
-  stopDrag.moved=Math.max(stopDrag.moved,Math.hypot(e.clientX-stopDrag.x0,e.clientY-stopDrag.y0));
-  dirty=true; return true;
-}
-function stopperUp(){
-  if(!stopDrag) return false;
-  const {k,moved,tx,tz,wasOpen}=stopDrag,st=lab.stoppers[k],f=lab.flasks[k]; stopDrag=null; st.userData.held=false;
-  const mouth=Math.hypot(tx-f.position.x,tz-f.position.z)<.36;     // xét theo con trỏ (nút bám theo hơi trễ khi kéo nhanh)
-  if(moved<5){ reseatStopper(k); st.position.copy(wasOpen?new THREE.Vector3(...stopperAside(k)):st.userData.closed); pa1ToggleCork(k); return true; }   // chỉ bấm: mở / đậy
-  if(mouth){      // thả vào miệng bình: đậy lại — thả lệch tâm thì nút chỉ đặt hờ, chưa kín
-    const home=st.userData.home,target=home.localToWorld(st.userData.closed.clone()),loose=Math.hypot(tx-f.position.x,tz-f.position.z)>.2;
-    pa1Busy=true;
-    animateTo(st,target.toArray(),.35,()=>{ reseatStopper(k); st.position.copy(st.userData.closed); pa1Busy=false;
-      pa1.open[k]=false; pa1.loose[k]=loose; if(loose) pa1LoosePose(k);
-      if(loose) pa1Next({warn:`Nút bình ${k+1} đậy chưa chặt – bấm vào nút để ấn chặt.`}); else if(wasOpen) pa1Next({ok:`Đã đậy chặt bình ${k+1}, đảm bảo kín khí.`}); else pa1Rings(); });
-    return true;
-  }
-  // thả trên bàn: rơi tự do (nút đang đậy được nhấc ra → bình mở)
-  st.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(st);
-  st.userData.fall={vy:0,bottom:bb.min.y-st.position.y,spin:(Math.random()-.5)*3,first:!wasOpen};
-  pa1Busy=true; return true;
-}
-function stepStoppers(dt){
-  const L=lab; if(!L) return false; let any=false;
-  L.stoppers.forEach((st,k)=>{
-    const u=st.userData;
-    if(u.held&&stopDrag&&stopDrag.k===k){   // đang cầm: bám theo con trỏ ở độ cao HOLD_Y
-      const t=new THREE.Vector3(stopDrag.tx,HOLD_Y,stopDrag.tz).sub(stopDrag.off);
-      st.position.lerp(t,1-Math.exp(-dt*16)); any=true; return;
-    }
-    const F=u.fall; if(!F) return; any=true;
-    F.vy-=GRAVITY*dt; st.position.y+=F.vy*dt; st.rotation.y+=F.spin*dt;
-    if(st.position.y+F.bottom<=0){
-      st.position.y=-F.bottom;
-      if(F.vy<-.6){ F.vy*=-.3; F.spin*=.5; }
-      else{ u.fall=null; reseatStopper(k); pa1Busy=false;
-        pa1.open[k]=true;
-        if(F.first) pa1Next({ok:`Đã nhấc nút cao su bình ${k+1} ra.`}); else pa1Rings(); }
-    }
-  });
-  return any;
-}
-let hoverTimer=0;
-/* nhãn tên (bình, túi, đĩa hạt) chỉ hiện khi rê chuột vào; chạm trên điện thoại thì hiện 2 giây */
-const labelled=g=>!!(lab&&g&&(lab.flasks.includes(g)||lab.bag.includes(g)||g===lab.dish||g===lab.spoon||g===lab.cup));
-const cupAt=e=>{ if(!lab||!lab.cup||!lab.cup.visible) return null; aim(e); return raycaster.intersectObject(lab.cup,true).length?lab.cup:null; };
-function pa1Hover(g,brief){
-  clearTimeout(hoverTimer); g=labelled(g)?g:null;
-  if(pa1.hover!==g){ pa1.hover=g; dirty=true; }
-  if(brief&&g) hoverTimer=setTimeout(()=>{ pa1.hover=null; dirty=true; },2200);
-}
-canvas.addEventListener('pointerleave',()=>{ if(pa1.active) pa1Hover(null); if(pa2.active) pa2Hover(null); if(tn2a.active) tn2aHover(null); if(tn2b.active) tn2bHover(null); if(tn2c.active) tn2cHover(null); });
-function pa1Phys(dt){ if(!lab) return false; const a=stepSpoonPour(dt),b=stepSeeds(dt),c=stepPouches(dt),d=stepStoppers(dt); return a||b||c||d; }
-
-/* thực hiện thao tác hiện tại (học sinh làm đúng, hoặc bấm "Làm nhanh") */
-function pa1Do(){
-  const L=lab,a=pa1Action(); if(!L||pa1Busy) return;
-  if(a==='seed'){ if(pa1.scooped) startPourSpoon(); else scoopSeeds(true); }
-  else if(a.startsWith('open')){ const k=flaskOf(a); reseatStopper(k); pa1Busy=true; animateTo(L.stoppers[k],stopperAside(k),.7,()=>{ pa1Busy=false; pa1.open[k]=true; pa1Next({ok:`Đã nhấc nút cao su bình ${k+1} ra.`}); },.5); }
-  else if(a.startsWith('close')){ const k=flaskOf(a); reseatStopper(k); pa1Busy=true; animateTo(L.stoppers[k],L.stoppers[k].userData.closed.toArray(),.7,()=>{ pa1Busy=false; pa1.open[k]=false; pa1.loose[k]=false; pa1Next({ok:`Đã đậy chặt bình ${k+1}, đảm bảo kín khí.`}); },.5); }
-  else if(a==='bag1'||a==='bag2'){
-    const k=flaskOf(a),f=L.flasks[k],bi=pa1.sugBag,b=L.bag[bi]; pa1Busy=true;
-    animateTo(b,[f.position.x,1.6,f.position.z],.45,()=>dropPouch(k,bi),.2);
-  }
-  dirty=true;
-}
-/* bấm vào bình hoặc nút: mở / đậy nút (túi đang rơi thì chờ) */
-function pa1ToggleCork(k){
-  const L=lab; if(!L||pa1Busy) return;
-  if(pa1.loose[k]){ reseatStopper(k); pa1Busy=true; animateTo(L.stoppers[k],L.stoppers[k].userData.closed.toArray(),.35,()=>{ pa1Busy=false; pa1.loose[k]=false; pa1Next({ok:`Đã ấn chặt nút bình ${k+1}.`}); },.1); return; }   // nút đặt hờ: bấm = ấn chặt
-  reseatStopper(k); pa1Busy=true; const open=!pa1.open[k];
-  animateTo(L.stoppers[k],open?stopperAside(k):L.stoppers[k].userData.closed.toArray(),.7,()=>{ pa1Busy=false; pa1.open[k]=open; pa1Next({ok:open?`Đã nhấc nút cao su bình ${k+1} ra.`:`Đã đậy chặt bình ${k+1}, đảm bảo kín khí.`}); },.5);
-}
-const scaleAnims=[];
-function animateScale(obj,to,dur=.35){ scaleAnims.push({obj,from:obj.scale.x,to,t:0,dur}); }
-function stepScale(dt){ for(let i=scaleAnims.length-1;i>=0;i--){ const a=scaleAnims[i]; a.t=Math.min(1,a.t+dt/a.dur); a.obj.scale.setScalar(a.from+(a.to-a.from)*(1-Math.pow(1-a.t,3))); if(a.t>=1) scaleAnims.splice(i,1); } return scaleAnims.length>0; }
-/* bấm vào vật khi đang ở phương án 1 → true nếu đã xử lý */
-function pa1Click(g,obj){
-  const L=lab,a=pa1Action(); if(!L||anims.length||pa1Busy) return true;
-  const flaskIdx=L.flasks.indexOf(g);
-  if(flaskIdx>=0){ pa1ToggleCork(flaskIdx); return true; }
-  if(labelled(g)){ pa1Hover(g,true); return true; }      // chạm vào dụng cụ (điện thoại): hiện tên
-  return false;
-}
-function pa1CanDrag(g){
-  const L=lab; if(!L||anims.length||pa1Busy||pa1.playing) return false;
-  if(g===L.spoon) return pa1.grabCount<GRAB_TARGET&&!pa1.bagIn[0];
-  if(g===L.bag[0]) return !pa1.bagIn[0]&&pa1.grabCount>=GRAB_TARGET;
-  if(g===L.bag[1]) return !pa1.bagIn[1];
-  return false;
-}
-function pa1Drop(g){
-  const L=lab,near=(t,r)=>Math.hypot(g.position.x-t.position.x,g.position.z-t.position.z)<r,back=warn=>{ animateTo(g,g.userData.home.toArray(),.4); if(warn) pa1Emit({warn}); };
-  if(g===L.spoon){
-    if(!pa1.scooped&&near(L.dish,1.05)){ scoopSeeds(true); return; }   // kéo nhíp tới đĩa một lần: nhíp tự gắp lần lượt đủ hạt bỏ vào túi
-    if(pa1.scooped&&near(L.bag[0],1.05)){ startPourSpoon(); return; }
-    back(); return;
-  }
-  const k=L.bag.indexOf(g),j=L.flasks.findIndex(f=>near(f,.6));
-  if(k>=0&&j>=0){
-    if(!pa1.open[j]){ back(`Bấm vào bình ${j+1} để mở nút trước.`); return; }
-    if(pa1.inFlask[j]>=0){ back(`Bình ${j+1} đã có túi.`); return; }
-    const f=L.flasks[j]; pa1Busy=true; animateTo(g,[f.position.x,1.6,f.position.z],.45,()=>dropPouch(j,k),.2); return;
-  }
-  back();
-}
-/* phương án 1: đích của vật đang cầm (nhíp, túi vải, nút cao su) — [vật đích, đã đủ gần chưa] */
-function pa1DragTargets(){
-  const L=lab;if(!L)return [];
-  if(stopDrag){ const f=L.flasks[stopDrag.k]; return [[f,Math.hypot(stopDrag.tx-f.position.x,stopDrag.tz-f.position.z)<.36]]; }
-  const g=drag&&drag.g;if(!g)return [];
-  const near=(t,r)=>Math.hypot(g.position.x-t.position.x,g.position.z-t.position.z)<r;
-  if(g===L.spoon){ if(pa1.grabCount>=GRAB_TARGET||pa1.bagIn[0])return []; const t=pa1.scooped?(L.standSack&&L.standSack.visible?L.standSack:L.bag[0]):L.dish; return [[t,near(t,1.05)]]; }
-  const k=L.bag.indexOf(g); if(k>=0) return [0,1].filter(j=>pa1.open[j]&&pa1.inFlask[j]<0).map(j=>[L.flasks[j],near(L.flasks[j],.6)]);
-  return [];
-}
-function pa1Hint(){
-  return {seed:pa1.scooped?'Kéo nhíp tới túi vải 1 rồi thả tay để thả hạt vào túi.':`Kéo nhíp tới đĩa hạt nảy mầm rồi thả tay: nhíp sẽ tự gắp đủ ${GRAB_TARGET} hạt vào túi vải 1.`,open1:'Kéo nút cao su của bình 1 nhấc ra, đặt xuống bàn.',bag1:'Kéo túi vải tới miệng bình 1 rồi thả tay.',close1:'Kéo nút cao su trên bàn đặt lại vào miệng bình 1.',open2:'Kéo nút cao su của bình 2 nhấc ra, đặt xuống bàn.',bag2:'Kéo túi vải tới miệng bình 2 rồi thả tay.',close2:'Kéo nút cao su trên bàn đặt lại vào miệng bình 2.',wait:'Bấm Tua nhanh để quan sát sau 1 – 2 giờ.',sheet:'Hoàn thiện phiếu số 1.'}[pa1Action()];
-}
-function pa1Enter(){
-  if(pa1.active) return true;
-  if(!buildLab()) return false;
-  tn2aExit(); tn2bExit(); tn2cExit(); pa1.active=true; pa1Apply(); focus=0; if(under) setUnder(false); yaw=0; pitch=.62; distance=16.5; tween=true; dirty=true; return true;
-}
-function pa1Exit(){
-  if(!pa1.active) return; pa1.active=false; pa1.playing=false;
-  const L=lab; stopDrag=null; L.spoonPour=null; L.seeds.forEach(s=>scene.remove(s.m)); L.seeds.length=0; pa1Busy=false;
-  if(L.spoon){ L.spoon.userData.pile.visible=false; L.spoon.rotation.set(0,0,0); }
-  draggables.forEach(g=>{ g.visible=!g.userData.extra; if(g.userData.home0){ g.userData.home.copy(g.userData.home0); } g.position.copy(g.userData.home); g.rotation.set(0,0,0); g.userData.lift=0; g.userData.scripted=false; });
-  if(L.standSack) L.standSack.visible=false;
-  L.waters.forEach(w=>w.visible=false); if(L.cup) L.cup.visible=false; L.pouches.forEach(p=>p.visible=false); setBagPuff(0); L.inside.visible=false;
-  L.stoppers.forEach((s,k)=>{ reseatStopper(k); s.position.copy(s.userData.closed); }); L.rings.forEach(r=>r.visible=false);
-  tween=true; dirty=true;
-}
-function pa1Restart(){
-  Object.assign(pa1,PA1_FRESH()); anims.length=0;
-  if(lab){ stopDrag=null; lab.spoonPour=null; lab.seeds.forEach(s=>scene.remove(s.m)); lab.seeds.length=0; lab.filled=0; lab.inside.clear(); setBagPuff(0); pa1Busy=false;
-    if(lab.spoon){ lab.spoon.userData.pile.clear(); lab.spoon.userData.pile.visible=false; lab.spoon.rotation.set(0,0,0); lab.spoon.position.set(...PA1_LAYOUT.spoon); lab.spoon.userData.scripted=false; } }
-  if(pa1.active){ pa1Apply(); pa1Emit(); }
-}
-function pa1Tick(dt){
-  if(!pa1.playing) return;
-  const d=Math.min(2-pa1.hours,dt*2/9); pa1.hours+=d;     // 2 giờ trong ~9 giây
-  // CO₂ hạt thải ra làm đục nước vôi: tỉ lệ số hạt trong túi; bình để mở thì phần lớn CO₂ thoát ra ngoài
-  [0,1].forEach(k=>{ const r=pa1.inFlask[k]>=0?pa1.seedsIn[k]/GRAB_TARGET*(pa1.open[k]?.3:pa1.loose[k]?.6:1):0; pa1.turb[k]+=d*r; });
-  const g=pa1Goals(); if(!g[1].done||!g[2].done) pa1.waitBad=true;
-  setTurbidity(); dirty=true;
-  if(pa1.hours>=2){ pa1.playing=false; const T=pa1FlaskOf(0),C=pa1FlaskOf(1); pa1Emit(T>=0&&C>=0&&pa1.turb[T]>1&&pa1.turb[C]<.5?{ok:`Sau 2 giờ: nước vôi bình ${T+1} (túi hạt) vẩn đục, bình ${C+1} (túi rỗng) vẫn trong`+(lab.cup?'; cốc để hở chỉ có váng mỏng trên mặt.':'.')}:{warn:'Sau 2 giờ: kết quả chưa rõ – kiểm tra túi hạt và nút bình.'}); }
-  else pa1Emit({clock:true});
-}
-
-/* Phương án 2 — bàn riêng; không thay đổi vị trí hay vật liệu của phương án 1. */
-/* ---------------- Phương án 2 · thao tác tự do ----------------
-   Không khoá theo bước: học sinh kéo bất kỳ dụng cụ nào lúc nào, bấm vào bình để mở / đậy nút. Mỗi thao tác đổi TRẠNG THÁI bàn,
-   danh sách mục tiêu (pa2Goals) tự đánh dấu theo trạng thái. pa2.i = mục tiêu đầu tiên chưa đạt (camera + vòng gợi ý dùng). */
-const PA2_FRESH=()=>({i:0,paperTouched:false,
-  paper:[false,false],sown:[false,false],wet:[false,false],          // từng đĩa: lót giấy thấm · có hạt · giấy đã ẩm
-  growing:[false,false],days:0,dayEnd:0,incubating:false,           // ủ từng ngày: hạt chỉ lớn trong lúc giấy còn ẩm
-  ml:[0,0],mlMax:[0,0],grow:[0,0],soggy:[0,0],                       // nước trên giấy (ml) · số ngày hạt được ẩm · số ngày ngập úng
-  base:[.85+Math.random()*.1,.85+Math.random()*.1],flaskGerm:0,       // tỉ lệ nảy mầm tối đa của lô hạt (85–95 %) · tỉ lệ nảy mầm của hạt trong bình
-  poured:[false,false],flaskSeeds:null,open:false,attached:false,    // bình: hạt đổ từ đĩa ('sprout' nảy mầm | 'dry' khô) · nút · cảm biến
-  openAt:false,openK:1,openT:0,openRun:false,openDone:false,
-  boiledIn:false,boiledAt:false,boiledT:0,boiledRun:false,boiledDone:false,   // đối chứng: bình 2 chứa hạt đã luộc chín (hạt chết, không hô hấp), đo 1 phút                 // cảm biến đặt cạnh đĩa 2 để hở (so sánh với bình kín): đo 1 phút
-  minutes:0,playing:false,awaiting:false,records:[],measLoose:false});
-const pa2={active:false,hover:null,onChange:null,...PA2_FRESH()};
-const PA2_SEED_G=12;   // mỗi đĩa rải ≈ 12 g hạt
-let pa2Busy=false,pa2Drag=null;
-let lab2=null;
-/* bình chứa hạt từ một đĩa: phần hạt nảy mầm hô hấp mạnh, phần không nảy mầm (khô / úng chết) hô hấp rất yếu */
-function pa2Rate(){
-  const s=pa2;if(!s.flaskSeeds)return 2;const g=PA2_SEED_G,f=s.flaskSeeds==='sprout'?s.flaskGerm:0;
-  return respRate(RESP_Q.sprout*f+RESP_Q.dry*(1-f),g,airMl(g));
-}
-const pa2PPM=()=>co2Reading(CO2_AIR,pa2Rate(),pa2.minutes,1.3);
-/* nảy mầm: giấy phải còn ẩm (≥ 4 ml) đủ ~3 ngày; giấy khô dần ≈ 5 ml mỗi ngày (20–25 ml giữ ẩm vừa đủ 3 ngày);
-   nước đọng ≥ 28 ml làm hạt ngập, thiếu O₂ → một phần hạt úng, thối. Không bao giờ nảy mầm 100 %. */
-const PA2_DRY_PER_DAY=5,PA2_MOIST=4,PA2_SOGGY=28,PA2_ML_STEP=10,PA2_ML_MAX=40;
-function pa2GermFrac(k){
-  const s=pa2;if(!s.sown[k])return 0;
-  return Math.max(0,s.base[k]*Math.min(1,Math.max(0,(s.grow[k]-.5)/2.5))-pa2RotFrac(k));
-}
-const pa2RotFrac=k=>Math.min(.6,.2*pa2.soggy[k]);
-const pa2Germ=k=>pa2.days>=3&&pa2GermFrac(k)>=.3;
-const pct=f=>Math.round(f*100)+' %';
-/* cạnh đĩa hạt để hở: hạt vẫn hô hấp nhưng khí tản ra không khí → chỉ cao hơn không khí một chút, gần như không tăng */
-const pa2OpenPPM=()=>co2Reading(CO2_AIR+12,4,pa2.openT,4.4);
-const pa2BoiledPPM=()=>co2Reading(CO2_AIR,1,pa2.boiledT,7.7);   // hạt luộc chín: không hô hấp, CO₂ đứng yên quanh mức không khí
-/* vai trò theo việc học sinh làm, không theo số đĩa: đĩa được làm ẩm = đĩa thí nghiệm (T), đĩa còn lại khô = đối chứng.
-   Mặc định (chưa làm ẩm) coi đĩa có giấy thấm — hoặc đĩa 2 theo mặc định — là đĩa thí nghiệm. */
-function pa2T(){ const s=pa2,w=[0,1].filter(k=>s.wet[k]); return w.length===1?w[0]:s.paper[0]&&!s.paper[1]?0:1; }
-function pa2Goals(){
-  const s=pa2,T=pa2T(),both=s.wet[0]&&s.wet[1];
-  return [
-    {k:'paper',t:'Lót giấy thấm vào một đĩa',done:s.paper[0]||s.paper[1]},
-    {k:'sow',t:'Rải hạt vào hai đĩa',done:s.sown[0]&&s.sown[1]},
-    {k:'wet',t:'Nhỏ ≈ 20 ml nước vào đĩa có giấy, giữ đĩa kia khô',done:(s.wet[0]||s.wet[1])&&!both&&s.mlMax[T]>=20,bad:both?'Cả hai đĩa đều ướt – mất đối chứng khô, bấm ⟲ để làm lại':''},
-    {k:'incubate',t:'Ủ hạt 3 ngày, giữ giấy luôn ẩm',done:s.days>=3,bad:s.days>=3&&!pa2Germ(T)?(s.wet[T]?`Hạt đĩa ${T+1} nảy mầm quá ít (giấy khô hoặc úng nước)`:`Hạt đĩa ${T+1} không nảy mầm vì đĩa khô khi ủ`):''},
-    {k:'open',t:'Đo CO₂ cạnh đĩa hạt để hở',done:s.openDone,bad:!s.openDone&&s.poured.some(Boolean)?'Đã bỏ qua phép so sánh – bấm ⟲ nếu muốn đo':''},
-    {k:'pour',t:'Cho hạt nảy mầm vào bình',done:s.flaskSeeds==='sprout',bad:s.flaskSeeds==='dry'?'Bình đang chứa hạt khô':''},
-    {k:'probe',t:'Cắm cảm biến kín bình',done:s.attached},
-    {k:'measure',t:'Đo CO₂ đủ 5 phút',done:s.records.length===5},
-    {k:'boiled',t:'Đối chứng: đo bình hạt luộc chín (tuỳ chọn)',done:s.boiledDone,opt:true},
-  ];
-}
-const PA2_STEP=[0,1,2,3,4,4,5,6];   // mục tiêu → tiến trình cũ cho camera đặt sẵn (phép đo cạnh đĩa dùng chung góc với đổ hạt) · xong = 7
-function pa2Sync(){ const g=pa2Goals(),n=g.findIndex(x=>!x.done&&!x.opt); pa2.i=n<0?7:PA2_STEP[n]; }   // mục tiêu tuỳ chọn không chặn hoàn thành
-/* gợi ý cho mục tiêu đầu tiên chưa đạt: kéo src tới dst, hoặc bấm vào click (không bắt buộc làm theo) */
-function pa2Next(){
-  const s=pa2,g=pa2Goals().find(x=>!x.done);if(!g||s.incubating||s.openRun||s.boiledRun)return null;
-  switch(g.k){
-    case 'paper':return {src:'paper',dst:'dish1'};   // gợi ý mặc định; lót vào đĩa nào cũng được
-    case 'sow':return {src:'stock',dst:'dish'+[0,1].find(k=>!s.sown[k])};
-    case 'wet':{const k=[0,1].find(k=>s.paper[k]);return k===undefined?null:{src:'water',dst:'dish'+k};}
-    case 'incubate':{const k=[0,1].find(k=>s.wet[k]&&s.sown[k]&&!s.poured[k]&&s.ml[k]<PA2_MOIST+2&&s.grow[k]<3);return k===undefined?null:{src:'water',dst:'dish'+k};}
-    case 'open':{const k=[0,1].find(k=>pa2Germ(k)&&!s.poured[k]);return k!==undefined&&!s.openAt?{src:'probe',dst:'dish'+k}:null;}
-    case 'pour':{const k=[0,1].find(k=>pa2Germ(k)&&!s.poured[k]);if(s.attached||s.flaskSeeds||k===undefined)return null;return s.open?{src:'dish'+k,dst:'flask'}:{click:'flask'};}
-    case 'probe':return s.open?{src:'probe',dst:'flask'}:{click:'flask'};
-    case 'boiled':if(s.playing||s.awaiting)return null;return !s.boiledIn?{src:'beaker',dst:'flask2'}:s.boiledAt?null:{src:'probe',dst:'flask2'};
-  }
-  return null;
-}
-function pa2State(){ pa2Sync(); return {...pa2,onChange:undefined,hover:undefined,paper:pa2.paper.slice(),sown:pa2.sown.slice(),wet:pa2.wet.slice(),poured:pa2.poured.slice(),busy:pa2Busy,goals:pa2Goals(),next:pa2Next(),ppm:pa2PPM(),records:pa2.records.map(r=>({...r})),canIncubate:pa2CanIncubate(),reIncubate:pa2.days>=3,ml:pa2.ml.map(Math.round),germPct:[0,1].map(k=>Math.round(pa2GermFrac(k)*100))}; }
-/* ủ được khi có hạt và chưa ủ; đã ủ rồi thì ủ thêm được nếu có đĩa mới làm ẩm sau lần ủ trước */
-function pa2CanIncubate(){ const s=pa2; return !s.incubating&&s.sown.some(Boolean)&&(s.days<3||[0,1].some(k=>s.sown[k]&&s.ml[k]>=PA2_MOIST&&s.grow[k]<3&&!s.poured[k])); }
-function pa2Emit(msg){ dirty=true; pa2Sync(); pa2.onChange?.(msg||null); }
-/* ---------------- bộ cảm biến CO₂ dùng chung cho các bàn riêng (phương án 2, thí nghiệm 2a) ----------------
+/* ---------------- bộ cảm biến CO₂ dùng chung cho các bàn a, b, c ----------------
    máy đo (màn hình vẽ bằng canvas) · đầu dò · dây; khi đầu dò rời chỗ, dây nối đầu dò được vẽ lại thành ống mềm (sensorLead) */
 /* Nút hướng lên khi đặt nằm, hướng ra phía người học khi cắm thẳng đứng. */
 function orientProbeButton(probe){
@@ -2967,116 +2194,7 @@ function showSeedFraction(seeds,fraction){
   const count=Math.round(seeds.length*Math.max(0,Math.min(1,fraction)));
   seeds.forEach((seed,i)=>seed.visible=i<count);
 }
-/* đang đổ hạt từ đĩa L.pourFrom vào bình: đĩa vơi dần, đống hạt trong bình đầy dần */
-function pa2SeedLevel(fraction){
-  const L=lab2,k=L.pourFrom;if(k==null)return;
-  showSeedFraction(pa2Germ(k)?L.sprouts[k].children:L.petris[k].seeds,1-fraction);
-  L.pile.visible=fraction>0;showSeedFraction(L.pile.children,fraction);dirty=true;
-}
-function pa2SeedPourStep(dt){
-  const L=lab2,F=L?.seedPour;if(!F)return;
-  F.t=Math.min(F.dur,F.t+dt);pa2SeedLevel(F.t/F.dur);
-  if(F.t>=F.dur){L.seedPour=null;F.done();}
-}
-function buildLab2(){
-  if(lab2) return true;
-  const needed=[3,4,6,8,11,13];
-  if(needed.some(n=>!rawGLB[SPEC[n].url])||CO2_PARTS.some(url=>!rawGLB[url])||!petriGLB) return false;
-  const root=new THREE.Group();scene.add(root);
-  const cloneTool=(n,pos)=>{
-    const g=wrap(rawGLB[SPEC[n].url].clone(true),{...SPEC[n],center:true});
-    g.position.set(...pos);root.add(g);return g;
-  };
-  // Cùng GLB và tỉ lệ với Phần 1; bản sao không chia sẻ trạng thái với bàn chuẩn bị.
-  const dishPositions=[[-2.15,0,.7],[-.45,0,.7]];
-  // Mỗi đĩa là một bản của model có hoạt cảnh; tua tới đúng đoạn khi học sinh thao tác (petriPlay) hoặc đặt sẵn theo bước (pa2Apply)
-  const petris=dishPositions.map((pos,j)=>{
-    const m=petriGLB.scene.clone(true),g=wrap(m,{scale:REAL});g.position.set(...pos);root.add(g);
-    const mixer=new THREE.AnimationMixer(m),action=mixer.clipAction(petriGLB.animations[0]);
-    action.setLoop(THREE.LoopOnce);action.clampWhenFinished=true;action.play();action.paused=true;
-    const P={g,mixer,action,t:-1,seg:null,seeds:[],paper:m.getObjectByName('polySurface3'),moist:m.getObjectByName('Moisture_spreading_through_paper'),drop:null};
-    m.traverse(o=>{
-      if(/^Seed_/.test(o.name))P.seeds.push(o);
-      if(/^Water_drop_/.test(o.name)){o.visible=false;P.drop=P.drop||o;}   // giọt nước của model rơi cố định giữa đĩa → tự vẽ giọt rơi từ vòi chai (pa2Drip)
-      if(o.isMesh)o.receiveShadow=true;
-    });
-    if(j===0){P.paper.visible=false;P.moist.visible=false;}   // đĩa 1 đối chứng: không lót giấy, không làm ẩm
-    return P;
-  });
-  const dishes=petris.map(P=>P.g);
-  const paper=cloneTool(8,[-1.3,0,1.78]);
-  const stock=cloneTool(13,[-3.15,0,-1.0]),stockSeeds=stockSeedMeshes(stock);
-  const water=cloneTool(11,[-2.05,0,-1.0]);
-  const beaker=cloneTool(4,[-1.05,0,-1.0]);
-  // đối chứng: cốc đựng hạt đậu đã luộc chín (màu xỉn, nâu vàng) + bình tam giác thứ hai mở sẵn để đổ hạt vào
-  const boiledMat=mat([.42,.36,.16],.55),beanPile=(n,r,y0)=>{const g=new THREE.Group();for(let i=0;i<n;i++){const a=i*2.399963,rr=r*Math.sqrt(((i%15)+.5)/15),b=new THREE.Mesh(beanCoatGeo,boiledMat);
-    b.scale.set(.025,.021,.033);b.position.set(Math.cos(a)*rr,y0+Math.floor(i/15)*.035,Math.sin(a)*rr);b.rotation.set(Math.random()*.6,a,Math.random()*.6);b.castShadow=true;g.add(b);}return g;};
-  const beakerPile=beanPile(30,.22,.07);beaker.add(beakerPile);
-  const flask2=cloneTool(3,[1.75,0,-1.0]);
-  flask2.traverse(o=>{if(o.isMesh){if(/cork|nut cao su/i.test(o.material?.name||o.name||''))o.visible=false;else if(o.material===glass)o.material=glassThin;}});
-  const boiledPile=beanPile(45,.3,.085);boiledPile.visible=false;boiledPile.position.copy(flask2.position);root.add(boiledPile);
-  const flask=cloneTool(3,[.45,0,-1.0]);
-  const corks=[];flask.traverse(o=>{if(o.isMesh){if(/cork|nut cao su/i.test(o.material?.name||o.name||''))corks.push(o);else if(o.material===glass)o.material=glassThin;}});
-  // nút cao su gom thành một vật riêng: bước 4 bấm vào bình để nhấc nút ra, đặt nằm trên bàn phía trước bình (bình không di chuyển)
-  const cork=new THREE.Group();flask.add(cork);flask.updateMatrixWorld(true);corks.forEach(m=>cork.attach(m));
-  {const h=new THREE.Box3().setFromObject(cork).min.y;cork.userData={closed:cork.position.clone(),aside:cork.position.clone().add(new THREE.Vector3(.55,-h,.8))};}
-  // hạt nảy mầm ở đĩa 2: mọc đúng chỗ các hạt của model đã nằm sau khi rơi xuống
-  petris.forEach(P=>{P.action.time=petriGLB.animations[0].duration;P.mixer.update(0);});
-  let sproutK=1;   // tỉ lệ thu nhỏ mầm cho vừa cỡ hạt của model — dùng chung cho mầm trên đĩa và trong bình
-  const sprouts=petris.map((P,j)=>{
-    const grown=new THREE.Group();P.g.add(grown);   // gắn theo đĩa: nghiêng đĩa thì mầm nghiêng theo
-    // cả hai đĩa đều có mầm (thao tác tự do: đĩa nào có hạt + giấy ẩm khi ủ thì nảy mầm)
-    // mầm thu nhỏ cho vỏ hạt dài đúng bằng hạt khô của model (vỏ hạt oneSprout dài 0,09) — không to hơn hạt lúc gieo
-    P.g.updateMatrixWorld(true);const seedLen=Math.max(...new THREE.Box3().setFromObject(P.seeds[0]).getSize(new THREE.Vector3()).toArray()),k=sproutK=Math.min(1,seedLen/.09);
-    P.seeds.forEach(sd=>{const spr=oneSprout();spr.scale.setScalar(k);spr.position.copy(sd.position).multiplyScalar(REAL);spr.rotation.y=Math.random()*Math.PI*2;grown.add(spr);});
-    return grown;
-  });
-  const seedCount=petris[1].seeds.length,shuffle=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  petris.forEach(P=>P.order=shuffle(P.seeds.length));const pileOrder=shuffle(seedCount);
-  const pile=new THREE.Group();pile.position.copy(flask.position);root.add(pile);
-  for(let n=0;n<seedCount;n++){
-    // cùng cỡ với mầm trên đĩa; hạt nhỏ hơn nên mỗi lớp xếp được nhiều hơn và các lớp thấp hơn
-    const a=n*2.399963,r=.3*Math.sqrt(((n%24)+.5)/24),spr=oneSprout();spr.scale.setScalar(sproutK);
-    spr.position.set(Math.cos(a)*r,.09+Math.floor(n/24)*.065*sproutK,Math.sin(a)*r);spr.rotation.set((Math.random()-.5)*.6,a,(Math.random()-.5)*.6);pile.add(spr);
-  }
-  const S=makeSensor(root,[2,0,.65]),{sensor,meter,probe,wire,lead,display,texture,probeHome}=S;
-  const attachedPosition=sensorAttachAt(S,flask),attach2=sensorAttachAt(S,flask2);
-  // cạnh đĩa để hở: cảm biến dựng đứng trên khay, ngay phía trước đĩa — thân đầu dò cách mép đĩa một khe nhỏ, không đè lên thành đĩa
-  const openPositions=dishes.map(d=>{const b=new THREE.Box3().setFromObject(d),r=Math.max(b.max.x-b.min.x,b.max.z-b.min.z)/2;
-    return new THREE.Vector3(d.position.x-S.sensor.position.x-.58,1.27,d.position.z+r+.32-S.sensor.position.z+CO2_AXIS_Y);});
-  // đầu vòi chai nước (toạ độ cục bộ của chai): điểm xa nhất về phía vòi cong ở phần trên chai — giọt nước hình thành tại đây
-  const nozzle=new THREE.Vector3(Infinity,0,0);water.updateMatrixWorld(true);
-  {const top=new THREE.Box3().setFromObject(water).max.y-.25,v=new THREE.Vector3();
-   water.traverse(o=>{if(!o.isMesh)return;const a=o.geometry.attributes.position;for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);if(v.y>top&&v.x<nozzle.x)nozzle.copy(v);}});
-   nozzle.sub(water.position);}
-  const cable=S.cable;
-  root.add(makeTrays([[-2.1,-1.0,3.2,1.15],[1.1,-1.0,2.5,1.2],[-1.3,1.22,2.85,2.15]]));   // khay: túi hạt · chai nước · cốc | bình tam giác | hai đĩa Pêtri, giấy thấm ở giữa phía trước
-  const homes=new Map([[beaker,beaker.position.clone()],[paper,paper.position.clone()],[stock,stock.position.clone()],[water,water.position.clone()],[dishes[0],dishes[0].position.clone()],[dishes[1],dishes[1].position.clone()],[probe,probeHome]]);
-  const rings=[0,1].map(()=>{const r=new THREE.Mesh(new THREE.RingGeometry(.52,.6,64),new THREE.MeshBasicMaterial({color:0xd8ff64,transparent:true,opacity:.8,visible:false,depthWrite:false,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=.125;r.visible=false;r.renderOrder=2;root.add(r);return r;});
-  lab2={moldMat:mat([.74,.72,.62],.95),pileOrder,root,dishes,petris,seedCount,paper,stock,stockSeeds,water,nozzle,beaker,flask,corks,cork,sprouts,pile,sensor,meter,probe,probeHome,wire,lead,attachedPosition,attach2,flask2,beakerPile,boiledPile,openPositions,display,texture,homes,rings,cable,drip:null,leadKey:''};
-  root.visible=false;return true;
-}
-function pa2Screen(){
-  if(!lab2)return;
-  if(pa2.boiledAt){sensorScreen(lab2,`${pa2BoiledPPM()} ppm`,`${pa2.boiledT.toFixed(1)} / 1 phút · bình hạt luộc`,pa2.boiledRun?'ĐANG ĐO':'ĐO XONG');return;}
-  if(pa2.openAt){sensorScreen(lab2,`${pa2OpenPPM()} ppm`,`${pa2.openT.toFixed(1)} / 1 phút · cạnh đĩa`,pa2.openRun?'ĐANG ĐO':'ĐO XONG');return;}
-  if(!pa2.attached){sensorScreen(lab2,`${CO2_AIR} ppm`,'','CHỜ LẮP ĐẦU DÒ');return;}
-  sensorScreen(lab2,`${pa2PPM()} ppm`,`${pa2.minutes.toFixed(1)} / 5 phút`,pa2.awaiting?'GHI KẾT QUẢ':pa2.playing?'ĐANG ĐO':pa2.records.length===5?'ĐO XONG':'SẴN SÀNG');
-}
-/* đưa các vật về chỗ theo trạng thái (không đụng tới vật đang kéo / đang chạy hoạt cảnh) */
-function pa2Place(){
-  const L=lab2;if(pa2Busy||pa2Drag)return;
-  L.homes.forEach((p,o)=>{o.position.copy(p);o.rotation.set(0,0,0);});
-  L.paper.visible=!pa2.paper[0]&&!pa2.paper[1];L.paper.scale.setScalar(1);
-  L.probe.rotation.z=0;
-  if(pa2.attached){L.probe.rotation.set(-Math.PI/2,0,0);L.probe.position.copy(L.attachedPosition);probeLoosePose(L);}
-  else if(pa2.openAt){L.probe.rotation.x=-Math.PI/2;L.probe.position.copy(L.openPositions[pa2.openK||0]);}
-  else if(pa2.boiledAt){L.probe.rotation.x=-Math.PI/2;L.probe.position.copy(L.attach2);}
-  L.beakerPile.visible=!pa2.boiledIn;L.boiledPile.visible=pa2.boiledIn;
-}
-/* dây nối đầu dò: đầu dò ở chỗ cũ → dùng lưới dây gốc; đầu dò đang kéo / đã lắp lên bình → ống mềm từ cuộn dây trên bàn,
-   bò trên mặt bàn tới gần chân bình rồi võng lên, chui vào đuôi đầu dò theo hướng thân đầu dò */
-function pa2Lead(){ if(lab2)sensorLead(lab2,lab2.flask); }
+
 function sensorLead(L,flask){
   if(!L?.lead||!L.cable)return;
   const p=L.probe,key=[...p.position.toArray(),p.rotation.x].map(v=>v.toFixed(4)).join();if(key===L.leadKey)return;L.leadKey=key;
@@ -3125,296 +2243,7 @@ function sensorLead(L,flask){
   curve.updateArcLengths();
   L.cable.mesh.geometry.dispose();L.cable.mesh.geometry=new THREE.TubeGeometry(curve,240,r,12,false);dirty=true;
 }
-/* tua hoạt cảnh của một đĩa tới thời điểm t (giây), hoặc chạy một đoạn [a, b] với tốc độ speed */
-function petriSeek(P,t){if(P.t===t)return;P.t=t;P.action.time=t;P.mixer.update(0);dirty=true;}
-function petriPlay(P,a,b,speed,onDone){petriSeek(P,a);P.seg={b,speed,onDone};}
-function pa2StockLevel(){
-  const L=lab2;if(!L)return;
-  const used=L.petris.reduce((sum,P,j)=>{
-    const f=L.anim==='sow'+j&&P.seg?Math.max(0,Math.min(1,(P.t-4.5)/(7.9-4.5))):pa2.sown[j]?1:0;
-    return sum+P.seeds.length*f;
-  },0);
-  showSeedFraction(L.stockSeeds,1-used/Math.max(1,L.stockSeeds.length));
-}
-function petriStep(dt){
-  for(const P of lab2.petris){const s=P.seg;if(!s)continue;const t=Math.min(s.b,P.t+dt*s.speed);petriSeek(P,t);if(t>=s.b){P.seg=null;s.onDone?.();}}
-  pa2StockLevel();
-}
-/* di chuyển + xoay đủ 3 trục (animateTo chỉ xoay quanh X) — dùng cho tư thế cầm chai nước nghiêng vòi xuống */
-const pa2Tw=[];
-function pa2TweenTo(o,pos,rot,dur,onDone,arc=0){pa2Tw.push({o,p0:o.position.clone(),p1:new THREE.Vector3(...pos),r0:o.rotation.clone(),r1:new THREE.Euler(...rot),t:0,dur,onDone,arc});}
-function pa2TweenStep(dt){
-  for(let i=pa2Tw.length-1;i>=0;i--){
-    const a=pa2Tw[i];a.t=Math.min(1,a.t+dt/a.dur);const k=a.t<.5?2*a.t*a.t:1-Math.pow(-2*a.t+2,2)/2;
-    a.o.position.lerpVectors(a.p0,a.p1,k);a.o.position.y+=Math.sin(Math.PI*k)*a.arc;
-    ['x','y','z'].forEach(c=>a.o.rotation[c]=a.r0[c]+(a.r1[c]-a.r0[c])*k);dirty=true;
-    if(a.t>=1){pa2Tw.splice(i,1);a.onDone?.();}
-  }
-}
-/* nhỏ giọt từ vòi chai: mỗi giọt phồng dần ở đầu vòi rồi rơi tự do xuống giấy; giọt đầu chạm giấy thì vệt ẩm bắt đầu loang */
-const PAPER_Y=.004*REAL;   // mặt giấy trong đĩa (model: giấy nằm ở y = 4 mm)
-function pa2Drip(n,onFirst,onDone){
-  const L=lab2,src=L.petris[1].drop;
-  L.drip={n,spawned:0,next:0,list:[],landed:false,onFirst,onDone,make:()=>{const m=src.clone();m.visible=true;m.scale.setScalar(0);L.root.add(m);return m;}};
-}
-function pa2DripStep(dt){
-  const L=lab2,D=L&&L.drip;if(!D)return;
-  D.next-=dt;
-  if(D.spawned<D.n&&D.next<=0){D.spawned++;D.next=.32;D.list.push({m:D.make(),grow:0,vy:0});}
-  const tip=L.water.localToWorld(L.nozzle.clone()),S=REAL*3;   // giọt thật ~4 mm → phóng to vừa đủ nhìn thấy trên bàn
-  for(let i=D.list.length-1;i>=0;i--){
-    const d=D.list[i];
-    if(d.grow<1){d.grow=Math.min(1,d.grow+dt/.18);d.m.position.copy(tip);d.m.position.y-=.012*d.grow;d.m.scale.set(S*d.grow,S*d.grow,S*d.grow);continue;}
-    d.vy-=GRAVITY*dt;d.m.position.y+=d.vy*dt;d.m.scale.set(S*.85,S*(1+Math.min(.6,-d.vy*.06)),S*.85);   // rơi nhanh thì giọt hơi thuôn dài
-    if(d.m.position.y<=PAPER_Y){L.root.remove(d.m);D.list.splice(i,1);if(!D.landed){D.landed=true;D.onFirst?.();}}
-  }
-  dirty=true;
-  if(D.spawned>=D.n&&!D.list.length){L.drip=null;D.onDone?.();}
-}
-/* dừng mọi hoạt cảnh đang chạy của phương án 2 (thoát / làm lại) */
-function pa2Halt(){
-  pa2Drag=null;pa2Busy=false;pa2Tw.length=0;if(!lab2)return;
-  anims.splice(0,anims.length,...anims.filter(a=>!lab2.root.getObjectById(a.obj.id)));
-  lab2.petris.forEach(P=>P.seg=null);lab2.seedPour=null;lab2.anim=null;lab2.pourFrom=null;
-  if(lab2.drip){lab2.drip.list.forEach(d=>lab2.root.remove(d.m));lab2.drip=null;}
-}
-function pa2Apply(){
-  if(!lab2)return;const L=lab2;L.root.visible=pa2.active;
-  pa2Sync();pa2Place();pa2StockLevel();
-  L.petris.forEach((P,j)=>{
-    // trạng thái tĩnh: cuối hoạt cảnh (giấy đã nằm, hạt đã rơi, giấy đã ẩm) — từng phần ẩn / hiện theo trạng thái của đĩa
-    if(!P.seg)petriSeek(P,18);
-    const anim=a=>!!P.seg&&L.anim===a+j;
-    P.paper.visible=pa2.paper[j]||anim('paper');
-    P.moist.visible=(pa2.wet[j]&&pa2.ml[j]>=1)||anim('wet');
-    // nảy mầm không đều: theo thứ tự ngẫu nhiên P.order, nhóm đầu thành mầm, nhóm kế bị úng (mốc trắng xám), còn lại vẫn là hạt
-    const show=(pa2.sown[j]||anim('sow'))&&!pa2.poured[j],N=P.seeds.length,g=pa2.grow[j];
-    const nG=g>=.3?Math.round(N*pa2GermFrac(j)):0,nR=Math.round(N*pa2RotFrac(j));
-    P.order.forEach((i,r)=>{const sd=P.seeds[i];sd.visible=show&&r>=nG;const rot=r>=nG&&r<nG+nR;
-      sd.traverse(o=>{if(o.isMesh){o.userData.mat0=o.userData.mat0||o.material;o.material=rot?L.moldMat:o.userData.mat0;}});
-      L.sprouts[j].children[i].visible=r<nG;});
-  });
-  L.sprouts.forEach((g,j)=>{const t=pa2.grow[j];g.visible=pa2.growing[j]&&t>=.3&&!pa2.poured[j];g.children.forEach(s=>{s.children[1].visible=t>.5;s.children[2].scale.setScalar(Math.min(1,t/3));});});
-  // hạt trong bình: phần nảy mầm có rễ / mầm, phần còn lại chỉ là vỏ hạt
-  const nF=Math.round(L.pile.children.length*(pa2.flaskSeeds==='sprout'?pa2.flaskGerm:0));
-  L.pile.visible=!!pa2.flaskSeeds;L.pile.children.forEach((s,i)=>{const ok=L.pileOrder[i]<nF;s.visible=true;s.children[1].visible=ok;s.children[2].scale.setScalar(ok?1:0);});
-  if(L.seedPour)pa2SeedLevel(L.seedPour.t/L.seedPour.dur);
-  if(!pa2Busy)L.cork.position.copy(pa2.open?L.cork.userData.aside:L.cork.userData.closed);
-  pa2Lead();pa2Rings();pa2Screen();dirty=true;
-}
-function pa2Enter(){
-  if(pa2.active)return true;if(!buildLab2())return false;
-  pa1Exit();tn2aExit();tn2bExit();tn2cExit();pa2.active=true;document.getElementById('tags').classList.add('pa2-tags');draggables.forEach(g=>g.visible=false);focus=0;setAuto(false);if(under)setUnder(false);yaw=0;pitch=.7;distance=16.5;tween=true;pa2Apply();return true;
-}
-function pa2Exit(){
-  if(!pa2.active)return;pa2.active=false;pa2.playing=false;pa2.hover=null;pa2Halt();lab2.root.visible=false;document.getElementById('tags').classList.remove('pa2-tags');
-  draggables.forEach(g=>g.visible=!g.userData.extra);focus=0;tween=true;dirty=true;
-}
-const pa2Obj=key=>/^dish/.test(key)?lab2.dishes[+key[4]]:lab2[key];
-const pa2World=o=>o.getWorldPosition(new THREE.Vector3());
-const PA2_KEYS=['paper','stock','water','dish0','dish1','probe','beaker'];   // các vật kéo được
-const PA2_RING={paper:.75,stock:1.15,water:.75,dish0:1.1,dish1:1.1,probe:.5,flask:1,beaker:.7,flask2:1};
-/* các chỗ thả của vật đang kéo; why = lí do chưa làm được (thả vào thì báo, vật về chỗ) */
-function pa2Targets(key){
-  const s=pa2,L=lab2,dish=k=>({o:L.dishes[k],k:'dish'+k});
-  if(key==='paper')return [0,1].filter(k=>!s.paper[k]).map(k=>({...dish(k),why:s.sown[k]?'Lót giấy thấm trước khi rải hạt.':''}));
-  if(key==='stock')return [0,1].filter(k=>!s.sown[k]&&!s.poured[k]).map(dish);
-  if(key==='water')return [0,1].map(k=>({...dish(k),why:s.poured[k]?`Đĩa ${k+1} không còn hạt.`:!s.paper[k]?`Đĩa ${k+1} chưa có giấy thấm để giữ nước.`:s.ml[k]>=PA2_ML_MAX?`Đĩa ${k+1} đã ngập ${PA2_ML_MAX} ml nước.`:''}));
-  if(/^dish/.test(key)){const k=+key[4];return [{o:L.flask,k:'flask',why:s.attached?'Rút cảm biến ra trước.':!s.open?'Bấm vào bình để mở nút trước.':s.flaskSeeds?'Bình đã có hạt.':s.incubating?'Đang ủ hạt.':''}];}
-  if(key==='beaker')return [{o:L.flask2,k:'flask2',why:''},{o:L.flask,k:'flask',why:'Bình này dành cho hạt nảy mầm – đổ hạt luộc vào bình đối chứng bên phải.'}];
-  if(key==='probe')return [...(s.boiledIn&&!s.boiledAt?[{o:L.flask2,k:'flask2',why:''}]:[]),{o:L.flask,k:'flask',why:!s.open&&!s.attached?'Bấm vào bình để mở nút trước.':''},...[0,1].filter(j=>pa2Germ(j)&&!s.poured[j]&&!s.openAt).map(j=>({o:L.dishes[j],k:'dish'+j,why:''}))];
-  return [];
-}
-function pa2Nearest(key,o){
-  let best=null,bd=Infinity;for(const t of pa2Targets(key)){const d=dropDist(o,t.o);if(d<bd){bd=d;best=t;}}
-  return best&&{...best,near:bd<(key==='probe'?DROP_PROBE:DROP_ITEM),d:bd};
-}
-// Không còn vòng gợi ý trên bàn: đích chỉ hiện (vòng nét đứt xanh) khi học sinh đang cầm vật — xem guide() / layoutGuide()
-function pa2Rings(){ const L=lab2;if(L)L.rings.forEach(r=>r.visible=false); }
-function pa2Hint(){
-  const n=pa2Next();if(!n)return '';
-  if(n.click)return 'Bấm vào bình tam giác để mở nút.';
-  const name={paper:'giấy thấm',stock:'túi hạt',water:'chai nước',dish0:'đĩa 1',dish1:'đĩa 2',probe:'cảm biến'},to={dish0:'đĩa 1',dish1:'đĩa 2',flask:'bình'};
-  return `Kéo ${name[n.src]} tới ${to[n.dst]}.`;
-}
-function pa2Done(msg){pa2Busy=false;L_anim(null);tween=true;pa2Apply();pa2Emit(msg);}
-function L_anim(a){if(lab2)lab2.anim=a;}
-/* nghiêng vật trên miệng đích để đổ (hạt / nước / hạt nảy mầm), rồi đặt vật về chỗ */
-function pa2Pour(o,t,h,during,onBack){
-  const home=lab2.homes.get(o);
-  animateTo(o,[t.x,h,t.z+.6],.55,()=>animateTo(o,[t.x,h,t.z+.55],.45,()=>during(()=>animateTo(o,home.toArray(),.5,onBack,.2,0)),0,-1.1),.3,0);
-}
-/* thực hiện một thao tác: vật key thả vào đích tk (đã kiểm tra hợp lệ) */
-function pa2Act(key,tk){
-  const L=lab2;if(!pa2.active||!L||pa2Busy)return;
-  pa2Busy=true;L.rings.forEach(r=>r.visible=false);
-  const k=/^dish/.test(tk)?+tk[4]:null,P=k!=null?L.petris[k]:null;
-  if(key==='paper'){
-    // đưa tấm giấy tới trên đĩa (thu về đúng cỡ giấy của model), rồi để hoạt cảnh của model hạ giấy xuống lòng đĩa
-    const d=L.dishes[k].position,fit=new THREE.Box3().setFromObject(L.petris[1].paper).getSize(new THREE.Vector3()).x/new THREE.Box3().setFromObject(L.paper).getSize(new THREE.Vector3()).x;
-    animateScale(L.paper,fit,.5);
-    animateTo(L.paper,[d.x,.045*REAL,d.z],.5,()=>{L.paper.visible=false;L.paper.scale.setScalar(1);L_anim('paper'+k);petriPlay(P,2,3.8,1.3,()=>{pa2.paper[k]=true;pa2Done({ok:`Đã lót giấy thấm vào đĩa ${k+1}.`});});pa2Apply();},.4,0);
-  }
-  else if(key==='stock'){
-    pa2Pour(L.stock,pa2World(L.dishes[k]),.95,done=>{L_anim('sow'+k);petriPlay(P,4.5,7.9,1.5,done);pa2Apply();},()=>{pa2.sown[k]=true;pa2Done({ok:`Đã rải hạt vào đĩa ${k+1}.`});});
-  }
-  else if(key==='water'){
-    // cầm chai nghiêng, vòi chúc xuống ngay trên giữa đĩa; nhỏ giọt, giấy ẩm loang dần (hoạt cảnh model 9,6–16,5 s), rồi đặt chai về chỗ
-    const d=pa2World(L.dishes[k]),rot=[0,Math.PI/2,1.1],tip=L.nozzle.clone().applyEuler(new THREE.Euler(...rot));
-    let spread=false,back=false;
-    const was=pa2.wet[k];
-    const end=()=>{if(!spread||!back)return;pa2.wet[k]=true;const v=pa2.ml[k]=Math.min(PA2_ML_MAX,pa2.ml[k]+PA2_ML_STEP);pa2.mlMax[k]=Math.max(pa2.mlMax[k],v);const n=Math.round(v);
-      pa2Done(pa2.wet[1-k]?{warn:'Cả hai đĩa đều ướt – không còn đĩa khô đối chứng.'}:
-        n>=PA2_SOGGY?{warn:`Đĩa ${k+1}: ${n} ml – nước đọng ngập hạt, hạt dễ bị úng.`}:
-        n<15?{ok:`Đĩa ${k+1}: ${n} ml nước – giấy mới hơi ẩm, cần khoảng 20 ml.`}:
-        {ok:`Đĩa ${k+1}: ${n} ml nước – giấy ẩm đều`+(pa2.days>0?'.':`, đĩa ${2-k} khô làm đối chứng.`)});};
-    L.petris[k].drop=L.petris[k].drop||L.petris[1].drop;
-    pa2TweenTo(L.water,[d.x-tip.x,.3,d.z-tip.z],rot,.8,()=>pa2Drip(9,
-      ()=>{if(was&&P.moist.visible){spread=true;end();return;}L_anim('wet'+k);petriPlay(P,9.63,16.5,1.6,()=>{spread=true;end();});pa2Apply();},
-      ()=>pa2TweenTo(L.water,L.homes.get(L.water).toArray(),[0,0,0],.6,()=>{back=true;end();},.15),k),.25);
-  }
-  else if(/^dish/.test(key)){
-    const j=+key[4],germ=pa2Germ(j);
-    pa2.flaskSeeds=germ?'sprout':'dry';pa2.flaskGerm=germ?pa2GermFrac(j):0;L.pourFrom=j;
-    pa2Pour(L.dishes[j],L.flask.position,2,done=>{L.seedPour={t:0,dur:1.2,done};pa2SeedLevel(0);},()=>{pa2.poured[j]=true;L.pourFrom=null;pa2Done(germ?{ok:`Đã cho ${PA2_SEED_G} g hạt vào bình (≈ ${pct(pa2.flaskGerm)} nảy mầm).`}:{warn:'Hạt trong bình chưa nảy mầm.'});});
-  }
-  else if(key==='beaker'){   // đổ hạt luộc chín vào bình đối chứng
-    pa2Pour(L.beaker,L.flask2.position,2,done=>{pa2.boiledIn=true;pa2Apply();done();},()=>pa2Done({ok:'Đã đổ hạt luộc chín vào bình đối chứng.'}));
-  }
-  else if(key==='probe'&&tk==='flask2'){   // cắm cảm biến vào bình hạt luộc, tự đo 1 phút
-    pa2.openAt=false;
-    animateTo(L.probe,L.attach2.toArray(),.6,()=>{pa2.boiledAt=true;pa2.boiledT=0;pa2.boiledRun=true;pa2Done({ok:'Cảm biến cắm vào bình hạt luộc chín – đang đo 1 phút.'});},.35,-Math.PI/2);
-  }
-  else if(key==='probe'&&/^dish/.test(tk)){   // đặt cảm biến đứng cạnh đĩa hạt để hở, tự đo 1 phút
-    pa2.openAt=false;pa2.openK=k;pa2.boiledAt=false;
-    animateTo(L.probe,L.openPositions[k].toArray(),.6,()=>{pa2.openAt=true;pa2.openT=0;pa2.openRun=true;pa2Done({ok:'Cảm biến đặt cạnh đĩa hạt để hở – đang đo 1 phút.'});},.35,-Math.PI/2);
-  }
-  else if(key==='probe'){
-    pa2.openAt=false;pa2.openRun=false;pa2.boiledAt=false;
-    if(pa2.records.length<5){pa2.minutes=0;pa2.records=[];pa2.awaiting=false;}
-    const loose=!!L.probeLooseNext;L.probeLooseNext=false;
-    animateTo(L.probe,L.attachedPosition.toArray(),.6,()=>{pa2.attached=true;L.probeLoose=loose;pa2Apply();pa2Done(loose?{warn:LOOSE_MSG}:L.attachWarn?{warn:'Số đọc đầu còn cao vì cảm biến vừa rút từ bình khác – nên để ngoài không khí vài giây.'}:{ok:'Cảm biến đã cắm kín bình.'});},.35,-Math.PI/2);
-  }
-  dirty=true;
-}
-/* bấm vào bình: mở / đậy nút cao su */
-function pa2ToggleCork(){
-  const L=lab2;if(pa2.attached){pa2Emit({warn:'Rút cảm biến ra trước.'});return;}
-  pa2Busy=true;L.rings.forEach(r=>r.visible=false);
-  const open=!pa2.open;
-  animateTo(L.cork,(open?L.cork.userData.aside:L.cork.userData.closed).toArray(),.55,()=>{pa2.open=open;pa2Done({ok:open?'Đã mở nút bình.':'Đã đậy nút bình.'});},.5);
-}
-/* "Làm nhanh": làm thao tác gợi ý của mục tiêu hiện tại */
-function pa2Quick(){
-  const n=pa2Next();if(!n||pa2Busy||anims.length)return;
-  if(n.click)pa2ToggleCork();else pa2Act(n.src,n.dst);
-}
-function pa2ClickAt(e){
-  if(!pa2.active||!lab2||pa2Busy||pa2.incubating||anims.length)return false;
-  aim(e);if(!raycaster.intersectObject(lab2.flask,true).length)return false;pa2ToggleCork();return true;
-}
-/* vật kéo được dưới con trỏ (mọi lúc, trừ khi đang có hoạt cảnh / đang ủ; đầu dò khoá khi đang đo) */
-function pa2Hit(e){
-  if(!pa2.active||!lab2||pa2Busy||anims.length||pa2.incubating)return null;
-  const keys=PA2_KEYS.filter(k=>k==='paper'?!pa2.paper[0]&&!pa2.paper[1]:/^dish/.test(k)?pa2.sown[+k[4]]&&!pa2.poured[+k[4]]:k==='probe'?!pa2.playing&&!pa2.openRun&&!pa2.boiledRun:k==='beaker'?!pa2.boiledIn:true);
-  aim(e);const objs=keys.map(pa2Obj),h=raycaster.intersectObjects(objs,true)[0];if(!h)return keys.includes('probe')&&probeRay(lab2.probe)?{o:lab2.probe,key:'probe'}:null;
-  let o=h.object;while(o&&!objs.includes(o))o=o.parent;return o&&{o,key:keys[objs.indexOf(o)]};
-}
-function pa2Down(e){
-  const hit=pa2Hit(e),p=hit&&(floorPoint(e)||hit.o.getWorldPosition(new THREE.Vector3()));if(!p)return false;   // bấm phần cao của vật: tia có thể không cắt mặt sàn → lấy vị trí vật
-  const {o,key}=hit,w=pa2World(o);
-  if(key==='probe'&&(pa2.attached||pa2.openAt||pa2.boiledAt))o.rotation.set(0,0,0);   // nhấc cảm biến khỏi bình / cạnh đĩa
-  pa2Drag={o,key,y:lab2.homes.get(o).y+(key==='probe'?.45:.3),dx:w.x-p.x,dz:w.z-p.z,x0:e.clientX,y0:e.clientY,moved:0};
-  if(key==='paper')pa2.paperTouched=true;
-  pa2Rings();canvas.style.cursor='grabbing';return true;
-}
-function pa2Move(e){
-  if(!pa2Drag)return false;const D=pa2Drag,p=floorPoint(e);if(!p)return true;
-  const x=Math.max(TABLE_EDGE.x0+.2,Math.min(TABLE_EDGE.x1-.2,p.x+D.dx)),z=Math.max(TABLE_EDGE.z0+.2,Math.min(TABLE_EDGE.z1-.2,p.z+D.dz));
-  const local=D.o.parent.worldToLocal(new THREE.Vector3(x,0,z));D.o.position.set(local.x,D.y,local.z);
-  D.moved=Math.max(D.moved,Math.hypot(e.clientX-D.x0,e.clientY-D.y0));
-  if(D.key==='probe')pa2Lead();
-  pa2Rings();dirty=true;return true;
-}
-function pa2Up(){
-  if(!pa2Drag)return false;const {o,key,moved}=pa2Drag;pa2Drag=null;
-  const t=pa2Nearest(key,o),L=lab2;
-  if(key==='probe'&&moved<5&&pa2.attached&&L.probeLoose){L.probeLoose=false;pa2Busy=true;o.rotation.set(-Math.PI/2,0,0);animateTo(o,L.attachedPosition.toArray(),.3,()=>pa2Done({ok:'Đã ấn chặt cảm biến, bình kín.'}),0,-Math.PI/2);return true;}   // bấm cảm biến đang cắm hờ: ấn chặt
-  if(key==='probe'&&moved<5&&!pa2.attached&&!pa2.openAt&&!pa2.boiledAt){pa2Busy=true;animateTo(o,L.probeHome.toArray(),.2,()=>{pa2Busy=false;pa2Apply();sensorBlow(L,pa2Emit);},0,0);return true;}   // bấm (không kéo): thổi thử
-  if(moved>=5&&t&&t.near&&!t.why){
-    if(key==='probe'&&pa2.attached&&t.k==='flask'){pa2Busy=true;animateTo(o,L.attachedPosition.toArray(),.3,()=>{pa2Busy=false;pa2Apply();},0,-Math.PI/2);return true;}   // thả lại vào bình
-    pa2Act(key,t.k);return true;
-  }
-  if(key==='probe'&&pa2.boiledAt){pa2.boiledAt=false;pa2.boiledRun=false;pa2Busy=true;animateTo(o,L.probeHome.toArray(),.4,()=>pa2Done(null),0,0);return true;}   // nhấc cảm biến khỏi bình hạt luộc
-  if(key==='probe'&&pa2.openAt){pa2.openAt=false;pa2.openRun=false;pa2Busy=true;animateTo(o,L.probeHome.toArray(),.4,()=>pa2Done(null),0,0);return true;}   // nhấc cảm biến khỏi cạnh đĩa
-  if(key==='probe'&&pa2.attached){   // kéo cảm biến ra khỏi bình: rút ra, lần đo dở bị huỷ
-    const cut=pa2.records.length<5&&(pa2.minutes>0||pa2.records.length>0);
-    pa2.attached=false;L.probeLoose=false;if(pa2.records.length<5){pa2.minutes=0;pa2.records=[];pa2.awaiting=false;}
-    pa2Busy=true;animateTo(o,L.probeHome.toArray(),.4,()=>{pa2Done(cut?{warn:'Đã rút cảm biến – lần đo bị huỷ.'}:{ok:'Đã rút cảm biến khỏi bình.'});},0,0);return true;
-  }
-  const why=moved>=5&&t&&t.near&&t.why;
-  if(why)pa2Emit({warn:why});
-  pa2Busy=true;animateTo(o,L.homes.get(o).toArray(),.4,()=>pa2Done(null),0,0);
-  return true;
-}
-function pa2IncubateMsg(){
-  const s=pa2,d=Math.round(s.days),live=[0,1].filter(k=>s.sown[k]&&!s.poured[k]&&s.wet[k]);
-  const dried=live.filter(k=>s.ml[k]<PA2_MOIST&&s.grow[k]<3),soggy=live.filter(k=>s.ml[k]>=PA2_SOGGY);
-  const ml=live.map(k=>`đĩa ${k+1} còn ${Math.round(s.ml[k])} ml`).join(', ');
-  if(d<3){
-    if(dried.length)return {warn:`Hết ngày ${d}: giấy ở đĩa ${dried[0]+1} đã khô – nhỏ thêm nước để hạt tiếp tục nảy mầm.`};
-    if(soggy.length)return {warn:`Hết ngày ${d}: đĩa ${soggy[0]+1} còn đọng nhiều nước, hạt dễ bị úng.`};
-    return {ok:`Hết ngày ${d}${ml?': '+ml:''}. Hạt đang nứt vỏ, nhú rễ.`};
-  }
-  const g=[0,1].filter(k=>pa2Germ(k)),rot=g.filter(k=>pa2RotFrac(k)>.05);
-  const rate=k=>`đĩa ${k+1} ≈ ${pct(pa2GermFrac(k))} hạt nảy mầm`+(pa2RotFrac(k)>.05?`, ${pct(pa2RotFrac(k))} hạt úng thối`:'');
-  if(g.length===1&&d>3)return {ok:`Sau ${d} ngày: ${rate(g[0])}.`};
-  if(g.length===1)return rot.length?{warn:`Sau 3 ngày: ${rate(g[0])} – lần sau bớt nước.`}:{ok:`Sau 3 ngày: ${rate(g[0])}; đĩa ${2-g[0]} khô không nảy mầm.`};
-  if(g.length===2)return {warn:'Hạt ở cả hai đĩa đều nảy mầm – không còn đĩa đối chứng.'};
-  if(live.length)return {warn:`Sau ${d} ngày: đĩa ${live[0]+1} chỉ ≈ ${pct(pa2GermFrac(live[0]))} hạt nảy mầm – giấy bị khô hoặc úng. Nhỏ nước rồi ủ thêm.`};
-  return {warn:'Không đĩa nào nảy mầm – hạt cần giấy ẩm.'};
-}
-let pa2UiTime=0;
-function pa2Tick(dt){
-  if(!pa2.active)return;
-  if(lab2){petriStep(dt);pa2TweenStep(dt);pa2DripStep(dt);pa2SeedPourStep(dt);if(anims.some(a=>a.obj===lab2.probe))pa2Lead();}
-  let moving=false;
-  if(pa2.incubating){
-    // mỗi ngày ủ ≈ 3 giây: giấy khô dần; hạt chỉ lớn khi giấy còn ẩm, ngập nước lâu thì úng
-    const s=pa2,f=Math.min(dt/3,s.dayEnd-s.days);s.days+=f;moving=true;
-    [0,1].forEach(k=>{ if(!s.sown[k]||s.poured[k])return;
-      if(s.ml[k]>=PA2_MOIST){s.grow[k]+=f;s.growing[k]=true;}
-      if(s.ml[k]>=PA2_SOGGY)s.soggy[k]+=f;
-      s.ml[k]=Math.max(0,s.ml[k]-PA2_DRY_PER_DAY*f); });
-    if(s.days>=s.dayEnd-1e-6){s.days=s.dayEnd;s.incubating=false;pa2Apply();pa2Emit(pa2IncubateMsg());return;}
-  }
-  if(pa2.boiledRun&&!sensorWarming(lab2)){
-    pa2.boiledT=Math.min(1,pa2.boiledT+realDt*labSpeed/60);moving=true;
-    if(pa2.boiledT>=1){pa2.boiledRun=false;pa2.boiledDone=true;pa2Apply();pa2Emit({ok:`Bình hạt luộc chín: CO₂ ≈ ${pa2BoiledPPM()} ppm, gần như không đổi – hạt đã chết không hô hấp.`});return;}
-  }
-  if(pa2.openRun&&!sensorWarming(lab2)){
-    pa2.openT=Math.min(1,pa2.openT+realDt*labSpeed/60);moving=true;
-    if(pa2.openT>=1){pa2.openRun=false;pa2.openDone=true;pa2Apply();pa2Emit({ok:`Cạnh đĩa hở CO₂ chỉ ≈ ${pa2OpenPPM()} ppm: hạt vẫn hô hấp nhưng khí tản ra không khí. Cần bình kín để thấy CO₂ tăng.`});return;}
-  }
-  if(pa2.playing){
-    const next=pa2.records.length+1;pa2.minutes=Math.min(next,pa2.minutes+realDt*labSpeed/60);moving=true;
-    if(pa2.minutes===next){pa2.playing=false;pa2.awaiting=true;}
-  }
-  if(!moving)return;
-  pa2Apply();pa2UiTime+=dt;if(pa2UiTime>=.2||(!pa2.playing&&!pa2.incubating&&!pa2.openRun&&!pa2.boiledRun)){pa2UiTime=0;pa2Emit();}
-}
-/* nhãn tên chỉ hiện khi rê chuột vào dụng cụ (chạm trên điện thoại thì hiện 2 giây), giống phương án 1 */
-function pa2Labelled(){const L=lab2;return [L.dishes[0],L.dishes[1],L.stock,L.water,L.beaker,L.flask,L.flask2,L.sensor,...(L.paper.visible?[L.paper]:[])];}
-function pa2Pick(e){
-  if(!pa2.active||!lab2)return null;
-  const list=pa2Labelled();aim(e);const h=raycaster.intersectObjects(list,true).find(h=>shown(h.object));if(!h)return null;
-  let o=h.object;while(o&&!list.includes(o))o=o.parent;return o;
-}
-let pa2HoverT=0;
-function pa2Hover(g,brief){
-  clearTimeout(pa2HoverT);if(pa2.hover!==g){pa2.hover=g;dirty=true;}
-  if(brief&&g)pa2HoverT=setTimeout(()=>{pa2.hover=null;dirty=true;},2200);
-}
+
 let TAGS_ALL=false;   // bật bằng nút "hiện tên" trên thanh công cụ
 /* nhãn đồng hồ đặt phía sau mép trên (xa người xem) để không che màn hình và mũi tên chỉnh giờ */
 function tagPoint(o,b,c,L){return o===L.lightTimer||o===L.thirdTimer?[c.x,b.max.y+.02,b.min.z-.12]:[c.x,b.max.y+.08,c.z];}
@@ -3424,19 +2253,7 @@ function allTags(M,L){
     const b=new THREE.Box3().setFromObject(o===L.sensor?(L.meter||L.sensor.children[0]):o),c=b.getCenter(new THREE.Vector3()); out.push({text,p:tagPoint(o,b,c,L)}); });
   return out;
 }
-function pa2Tags(){
-  if(!pa2.active||!lab2||(!pa2.hover&&!TAGS_ALL))return[];
-  const L=lab2,h=pa2.hover;
-  const M=new Map([
-    ...[0,1].map(k=>[L.dishes[k],`Đĩa ${k+1} · `+(pa2.poured[k]?'đã chuyển hạt':pa2Germ(k)?`${pct(pa2GermFrac(k))} hạt nảy mầm`:!pa2.sown[k]?(pa2.paper[k]?'đã lót giấy':'trống'):pa2.wet[k]?(pa2.ml[k]>=PA2_MOIST?'hạt trên giấy ẩm':'giấy đã khô'):'hạt khô')+(pa2.wet[k]&&!pa2.poured[k]?` · ${Math.round(pa2.ml[k])} ml`:'')]),
-    [L.stock,'Hạt đậu xanh'],[L.water,'Nước lọc'],[L.beaker,pa2.boiledIn?'Cốc rỗng':'Cốc hạt đậu luộc chín (đối chứng)'],[L.flask2,'Bình đối chứng · '+(pa2.boiledIn?'hạt luộc chín':'trống')],[L.flask,'Bình 250 ml · '+(pa2.attached?'đã cắm cảm biến':pa2.open?'đang mở nút':'đã đậy nút')],
-    [L.sensor,'Bộ cảm biến CO₂'],[L.paper,'Giấy thấm']
-  ]);
-  if(TAGS_ALL) return allTags(M,L);   // nút hiện tên: nhãn cho mọi dụng cụ trên bàn
-  const text=M.get(h);
-  const b=new THREE.Box3().setFromObject(h===L.sensor?(L.meter||L.sensor.children[0]):h),c=b.getCenter(new THREE.Vector3());   // bộ cảm biến: đặt nhãn trên máy đo, không theo đầu dò đã lắp lên bình
-  return text?[{text,p:[c.x,b.max.y+.08,c.z]}]:[];
-}
+
 /* =====================================================================
    THÍ NGHIỆM 2a · ÁNH SÁNG — bàn riêng, chỉ đặt các dụng cụ cần dùng (lấy từ bàn Chuẩn bị):
    2 bình tam giác có nút (bình 1, bình 2) · đèn chiếu vào bình 2 · đĩa hạt đậu xanh nảy mầm · bộ cảm biến CO₂
@@ -3791,7 +2608,7 @@ function buildLab3(){
     st.userData={closed:st.position.clone(),aside:st.position.clone().add(new THREE.Vector3(k?-.55:.55,-h,.8))};   // đặt nằm trên bàn, phía trước bình
     return st;
   });
-  // hạt nảy mầm trong mỗi bình (hiện khi đã cho hạt vào), cùng cỡ mầm thu nhỏ như phương án 2
+  // hạt nảy mầm trong mỗi bình (hiện khi đã cho hạt vào), dùng chung mô hình hạt nảy mầm
   const piles=flasks.map(f=>{
     const g=new THREE.Group();g.visible=false;f.add(g);
     for(let n=0;n<80;n++){const a=n*2.399963,r=.3*Math.sqrt(((n%20)+.5)/20),spr=oneSprout();spr.scale.setScalar(.55);
@@ -3810,7 +2627,7 @@ function buildLab3(){
   const beam=new THREE.Mesh(new THREE.ConeGeometry(.6,beamH,40,1,true),new THREE.MeshBasicMaterial({color:0xffe7b0,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
   beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,-1,0),beamDir.normalize());beam.position.copy(lampAt).lerp(beamTo,.5);beam.visible=false;root.add(beam);
   const dish=tool(12,[-.77,0,1.6],{center:true});
-  // nhíp gắp hạt (cùng model với phương án 1 của thí nghiệm 1): nằm cạnh đĩa hạt, mũi hướng −Z
+  // nhíp gắp hạt (dùng chung mô hình nhíp): nằm cạnh đĩa hạt, mũi hướng −Z
   const tweezers=tweezersModel.clone(true);tweezers.position.set(.23,0,1.6);root.add(tweezers);shadowsFor(tweezers);
   const grip=new THREE.Group();grip.position.set(0,.025,-TW_TIP+.005);tweezers.add(grip);   // giữa hai càng, sát mũi nhíp
   const twSeed=oneSprout();twSeed.scale.setScalar(.85);twSeed.rotation.set(0,Math.PI/2,0);twSeed.visible=false;grip.add(twSeed);
@@ -4129,7 +2946,7 @@ function tn2aPlay(on){
 }
 function tn2aEnter(){
   if(tn2a.active)return true;if(!buildLab3())return false;
-  pa1Exit();pa2Exit();tn2bExit();tn2cExit();tn2a.active=true;lab3.root.visible=true;tn2aShiftTimers(true);document.getElementById('tags').classList.add('pa2-tags');
+  tn2bExit();tn2cExit();tn2a.active=true;lab3.root.visible=true;tn2aShiftTimers(true);document.getElementById('tags').classList.add('bench-tags');
   draggables.forEach(g=>g.visible=false);focus=0;setAuto(false);if(under)setUnder(false);yaw=0;pitch=.7;distance=16.5;tween=true;tn2aApply();return true;
 }
 function tn2aHalt(){
@@ -4150,11 +2967,11 @@ const TN2C_TIMER_SHIFT=[1.9,.75];let tn2cTimerShifted=false;
 function tn2cShiftTimer(on){ if(on===tn2cTimerShifted||!labTimerRoot)return;tn2cTimerShifted=on;const k=on?1:-1,t=labTimerRoot;
   t.position.x+=k*TN2C_TIMER_SHIFT[0];t.position.z+=k*TN2C_TIMER_SHIFT[1];if(t.userData.home){t.userData.home.x+=k*TN2C_TIMER_SHIFT[0];t.userData.home.z+=k*TN2C_TIMER_SHIFT[1];}dirty=true; }
 function tn2aExit(){
-  if(!tn2a.active)return;tn2a.active=false;tn2a.hover=null;tn2aHalt();lab3.root.visible=false;document.getElementById('tags').classList.remove('pa2-tags');
+  if(!tn2a.active)return;tn2a.active=false;tn2a.hover=null;tn2aHalt();lab3.root.visible=false;document.getElementById('tags').classList.remove('bench-tags');
   tn2aLastTime=null;labSpeed=1;tn2aShiftTimers(false);
   draggables.forEach(g=>g.visible=!g.userData.extra);focus=0;tween=true;dirty=true;
 }
-/* nhãn tên chỉ hiện khi rê chuột / chạm vào dụng cụ, như phương án 1 và 2; nhãn bình cập nhật theo tiến trình */
+/* nhãn tên chỉ hiện khi rê chuột / chạm vào dụng cụ, nhãn bình cập nhật theo tiến trình */
 function tn2aLabelled(){const L=lab3;return [L.flasks[0],L.flasks[1],L.lamp,L.dish,L.tweezers,L.sensor,L.lightTimer,L.lightShield].filter(Boolean);}
 function tn2aPick(e){
   if(!tn2a.active||!lab3)return null;
@@ -4698,7 +3515,7 @@ function tn2bTick(dt,now=performance.now()){
 }
 function tn2bEnter(){
   if(tn2b.active)return true;if(!buildLab4())return false;
-  pa1Exit();pa2Exit();tn2aExit();tn2cExit();tn2b.active=true;lab4.root.visible=true;document.getElementById('tags').classList.add('pa2-tags');
+  tn2aExit();tn2cExit();tn2b.active=true;lab4.root.visible=true;document.getElementById('tags').classList.add('bench-tags');
   draggables.forEach(g=>g.visible=false);focus=0;setAuto(false);if(under)setUnder(false);yaw=0;pitch=.7;distance=16.5;tween=true;tn2bApply();return true;
 }
 function tn2bHalt(){
@@ -4710,7 +3527,7 @@ function tn2bHalt(){
   lab4.flow=null;lab4.stream.visible=false;
 }
 function tn2bExit(){
-  if(!tn2b.active)return;tn2b.active=false;tn2b.hover=null;tn2bHalt();lab4.root.visible=false;document.getElementById('tags').classList.remove('pa2-tags');
+  if(!tn2b.active)return;tn2b.active=false;tn2b.hover=null;tn2bHalt();lab4.root.visible=false;document.getElementById('tags').classList.remove('bench-tags');
   labSpeed=1;
   draggables.forEach(g=>g.visible=!g.userData.extra);focus=0;tween=true;dirty=true;
 }
@@ -5119,7 +3936,7 @@ function tn2cTick(dt){
 }
 function tn2cEnter(){
   if(tn2c.active)return true;if(!buildLab5())return false;
-  pa1Exit();pa2Exit();tn2aExit();tn2bExit();tn2c.active=true;lab5.root.visible=true;tn2cShiftTimer(true);document.getElementById('tags').classList.add('pa2-tags');
+  tn2aExit();tn2bExit();tn2c.active=true;lab5.root.visible=true;tn2cShiftTimer(true);document.getElementById('tags').classList.add('bench-tags');
   draggables.forEach(g=>g.visible=false);resetTn2cCamera();tn2cApply();return true;
 }
 function tn2cHalt(){
@@ -5128,7 +3945,7 @@ function tn2cHalt(){
   lab5.root.children.filter(o=>o.userData.tn2cSeed).forEach(o=>lab5.root.remove(o));lab5.flow=null;
 }
 function tn2cExit(){
-  if(!tn2c.active)return;tn2c.active=false;tn2cShiftTimer(false);tn2c.hover=null;tn2cHalt();lab5.root.visible=false;document.getElementById('tags').classList.remove('pa2-tags');
+  if(!tn2c.active)return;tn2c.active=false;tn2cShiftTimer(false);tn2c.hover=null;tn2cHalt();lab5.root.visible=false;document.getElementById('tags').classList.remove('bench-tags');
   draggables.forEach(g=>g.visible=!g.userData.extra);focus=0;tween=true;dirty=true;
 }
 function tn2cLabelled(){const L=lab5;return [L.flasks[0],L.flasks[1],L.dish,L.tweezers,L.matches,L.film,L.match,L.spentMatch,L.sensor];}
@@ -5181,8 +3998,6 @@ const tn2cOpenOrbit=orbitFromView(TN2C_OPEN_VIEW);
    · điện thoại: khung hẹp, trượt theo vật cần kéo và chỗ cần thả;
    · mọi thứ lướt mượt (hệ số 3,2/s như mẫu); học sinh tự xoay/zoom thì thôi tự chỉnh tới bước sau. */
 const BENCH_ALL={
-  a:{t:[-.7,.7,.6],w:5.0,h:2.7,pitch:.34},
-  b:{t:[-.6,.65,.15],w:5.6,h:2.9,pitch:.34},
   c:{t:[.75,.19,-.54],w:5.0,h:3.0,pitch:.52,fix:{d:10.06,yaw:-.01}},   // ánh sáng: góc mở đầu đã chốt (eye ≈ [.66,5.19,8.19])
   d:{t:[.9,.29,-.17],w:5.6,h:2.9,pitch:.74,fix:{d:9.6,yaw:.01}},   // độ ẩm: góc mở đầu đã chốt (eye ≈ [.95,6.79,6.90])
   e:{t:TN2C_OPEN_VIEW.t,w:5.0,h:3.0,pitch:tn2cOpenOrbit.pitch,fix:tn2cOpenOrbit},
@@ -5208,9 +4023,9 @@ function resetTn2cCamera(){
   tween=true;
   dirty=true;
 }
-function activeLab(){ return pa1.active?lab:pa2.active?lab2:tn2a.active?lab3:tn2b.active?lab4:tn2c.active?lab5:null; }
-function userDragging(){ return !!(drag||stopDrag||pa2Drag||tn2aDrag||tn2bDrag||tn2cDrag||(peek&&peek.on)); }
-function benchBusy(){ return pa1.active?pa1Busy:pa2.active?pa2Busy:tn2a.active?tn2aBusy:tn2b.active?tn2bBusy:tn2c.active?tn2cBusy:false; }
+function activeLab(){ return tn2a.active?lab3:tn2b.active?lab4:tn2c.active?lab5:null; }
+function userDragging(){ return !!(drag||tn2aDrag||tn2bDrag||tn2cDrag||(peek&&peek.on)); }
+function benchBusy(){ return tn2a.active?tn2aBusy:tn2b.active?tn2bBusy:tn2c.active?tn2cBusy:false; }
 /* khung quanh chỗ thao tác của bước: các vòng sáng (vật cần dùng · chỗ thả); đang đo → đầu dò + máy đo */
 function actionRegion(L){
   const V=THREE.Vector3,pts=[];
@@ -5222,7 +4037,7 @@ function actionRegion(L){
 }
 function benchGoal(L,bk){
   if(!CAM_FOLLOW) return BENCH_ALL[bk];   // không khung lại theo thao tác
-  const sk=bk+(pa1.active?pa1.i:pa2.active?pa2.i:tn2a.active?tn2a.i:tn2b.active?tn2b.i:tn2c.i);
+  const sk=bk+(tn2a.active?tn2a.i:tn2b.active?tn2b.i:tn2c.i);
   if(sk!==BC.step){ BC.step=sk; if(!CAM_FREE) camTouched=false; }
   const busy=benchBusy();
   if(!busy&&!userDragging()){ const r=actionRegion(L); if(r) BC.last=r; }
@@ -5235,7 +4050,7 @@ function benchGoal(L,bk){
 /* trả về điểm nhìn + khoảng cách đã làm mượt cho bàn đang mở */
 function benchCam(aspect){
   const L=activeLab(); if(!L){ BC.on=false; BC.step=''; return null; }
-  const bk=pa1.active?'a':pa2.active?'b':tn2a.active?'c':tn2b.active?'d':'e',g=benchGoal(L,bk);
+  const bk=tn2a.active?'c':tn2b.active?'d':'e',g=benchGoal(L,bk);
   const Y=g.fix?g.fix.yaw:0;
   if(!BC.on){ BC.on=true; BC.t.set(...g.t); BC.w=g.w; BC.h=g.h; yaw=Y; pitch=g.pitch; distance=16.5; }
   const k=1-Math.exp(-camDt*3.2);
@@ -5252,22 +4067,7 @@ function benchCam(aspect){
 /* Góc nhìn đặt sẵn cho từng bước (lấy từ bảng debug): t = điểm nhìn, d = khoảng cách mắt–điểm nhìn.
    Vào bước thì đặt yaw/pitch theo bảng; sau đó học sinh vẫn tự xoay/zoom được (zoom tỉ lệ theo distance/16.5). */
 const VIEW_PRESET={
-  // ghi theo bảng debug: t = target, e = eye. Khoá con là bước (PA1_ORDER) hoặc trạng thái con (seedTw = đã chạm nhíp)
-  pa1:{
-    seed:{t:[-.30,.22,1.05],e:[-.36,2.76,5.08]},     // mở đầu thí nghiệm 1.1
-    seedTw:{t:[-1.00,-.78,.33],e:[-1.05,2.55,3.74]},  // đã chạm vào nhíp: gắp hạt từ đĩa sang túi
-    open1:'put',bag1:'put',close1:'put',open2:'put',bag2:'put',close2:'put',   // gắp đủ hạt: treo túi vào hai bình
-    put:{t:[.08,.22,.14],e:[.08,3.23,3.84]},
-    wait:{t:[.09,.22,-1.82],e:[.04,1.52,2.77]},sheet:'wait',   // đóng xong bình 2: chờ tua 2 giờ
-  },
-  pa2:{
-    0:{t:[.30,1.35,1.59],e:[.34,4.42,5.94]},          // mở đầu thí nghiệm 1.2
-    paper:{t:[-1.03,.28,.54],e:[-1.02,4.38,3.93]},1:'paper',2:'paper',   // đã chạm giấy thấm: lót giấy, rải hạt, nhỏ nước
-    3:{t:[-1.19,-2.44,0],e:[-1.19,2.73,1.29]},         // nhỏ nước xong: ủ hạt
-    4:{t:[-.26,.12,-.45],e:[-.27,3.58,3.61]},          // ủ xong 3 ngày: so sánh, cho hạt vào bình
-    5:{t:[1.22,.12,.14],e:[1.20,2.83,4.73]},6:5,       // đổ hạt vào bình xong: lắp đầu dò, chờ bấm đo
-    measure:{t:[2.10,.12,-1.15],e:[.48,1.15,3.83]},7:'measure',   // đã bấm Bắt đầu đo
-  },
+  // Góc đặt sẵn cho từng bàn a, b, c.
   tn2a:{
     0:{t:[-.18,1.23,1.72],e:[-.23,2.87,6.20]},4:0,       // mở đầu thí nghiệm · đo xong bình 1: bật đèn
     1:{t:[.21,.47,.48],e:[.18,3.13,4.44]},               // kéo nhíp vào đĩa
@@ -5303,8 +4103,6 @@ let camSlow=false;   // đang chuyển chậm sang góc đặt sẵn
 const PRESET_REF={a:1.77,fx:.74};   // khung lúc đo góc: vùng 3D 1412×799 (cửa sổ 1440×900), bảng bước che 26% bên phải
 /* dụng cụ của bàn đang mở (bỏ khay, mặt bàn, dây dài) — dùng để khung lại góc đặt sẵn trên màn hẹp */
 function toolObjs(){
-  if(pa1.active&&lab) return [...draggables.filter(g=>shown(g)),...lab.stoppers,lab.spoon].filter(Boolean);
-  if(pa2.active&&lab2) return lab2.root.children.filter(o=>o.visible);
   if(tn2a.active&&lab3) return lab3.root.children.filter(o=>o.visible);
   if(tn2b.active&&lab4) return lab4.root.children.filter(o=>o.visible);
   if(tn2c.active&&lab5) return lab5.root.children.filter(o=>o.visible);
@@ -5312,28 +4110,33 @@ function toolObjs(){
 }
 let fitCache={k:'',r:null};
 /* điểm nhìn + khoảng cách để mọi điểm pts nằm trong khung (hướng nhìn fwd/right/up cố định, chừa lề 10%) */
-function fitPoints(pts,T,fwd,right,up,aspect,fx){
+function fitPoints(pts,T,fwd,right,up,aspect,fx,m=.9,vy=1,fy=1){   // m: phần khung được dùng (còn lại là lề) · vy=0: chỉ khung theo chiều ngang · fy: phần chiều cao được dùng
   if(!pts.length) return null;
-  const tan=1/2.7,m=.9;
+  const tan=1/2.7;
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   pts.forEach(p=>{ const q=p.clone().sub(T),x=q.dot(right),y=q.dot(up); x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); });
   const t=T.clone().addScaledVector(right,(x0+x1)/2).addScaledVector(up,(y0+y1)/2);
-  let d=0; pts.forEach(p=>{ const q=p.clone().sub(t),z=q.dot(fwd); d=Math.max(d,Math.abs(q.dot(right))/(tan*aspect*fx*m)-z,Math.abs(q.dot(up))/(tan*m)-z); });
+  let d=0; pts.forEach(p=>{ const q=p.clone().sub(t),z=q.dot(fwd); d=Math.max(d,Math.abs(q.dot(right))/(tan*aspect*fx*m)-z,vy?Math.abs(q.dot(up))/(tan*m*fy)-z:0); });
   return {t:t.toArray(),d};
 }
 /* bàn chuẩn bị, toàn cảnh: khung đủ 14 dụng cụ và chấm số phía trên (tính lại khi đổi cỡ màn hình hoặc số dụng cụ) */
-let prepFitCache={k:'',r:null};
-function prepFit(aspect){
-  const vis=draggables.filter(g=>shown(g)),k=aspect.toFixed(3)+'|'+vis.length; if(prepFitCache.k===k) return prepFitCache.r;   // mô hình tải xong mới có đủ dụng cụ: tính lại
+let prepRects=null;   // vị trí menu bước, khung vẽ, nút thao tác (đo lại mỗi 0,3 s)
+const prepFitCache=new Map();   // khoá: cỡ khung | vùng trống | số dụng cụ
+const PREP_FIT_M=.96;   // bàn chuẩn bị: dụng cụ trải gần hết phần màn hình bên trái menu bước
+function prepFit(aspect,fx=1,fy=1){
+  const vis=draggables.filter(g=>shown(g)),k=aspect.toFixed(3)+'|'+fx.toFixed(3)+'|'+fy.toFixed(3)+'|'+vis.length; if(prepFitCache.has(k)) return prepFitCache.get(k);   // mô hình tải xong mới có đủ dụng cụ: tính lại
   const V=THREE.Vector3,T=new V(...TARGETS[0]),fwd=new V(0,-Math.sin(PREP_PITCH),-Math.cos(PREP_PITCH)),right=new V(1,0,0),up=new V().crossVectors(right,fwd),pts=[];
   vis.forEach(g=>{ const b=new THREE.Box3().setFromObject(g); if(b.isEmpty()) return;
     b.max.y+=.55;   // chừa chỗ cho chấm số nổi trên dụng cụ
     for(let i=0;i<8;i++) pts.push(new V(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z)); });
-  prepFitCache={k,r:fitPoints(pts,T,fwd,right,up,aspect,1)}; return prepFitCache.r;
+  // màn ngang: dụng cụ trải gần đủ bề rộng còn trống; chiều cao vẫn không được tràn khung (lề dọc tối thiểu)
+  const wide=aspect*fx/fy>=1.3,r=fitPoints(pts,T,fwd,right,up,aspect,fx,wide?PREP_FIT_M:.9,wide?0:1,fy);
+  if(wide&&r){ const rv=fitPoints(pts,T,fwd,right,up,aspect,fx,1,1,fy); if(rv&&rv.d>r.d) r.d=rv.d; }
+  if(prepFitCache.size>40) prepFitCache.clear(); prepFitCache.set(k,r); return r;
 }
 function presetFit(ps,aspect,fx){
   if(userDragging()&&fitCache.r) return fitCache.r;   // đang kéo vật: giữ yên khung
-  const V=THREE.Vector3,R=PRESET_REF,step=pa1.active?pa1.i:pa2.active?pa2.i:tn2a.active?tn2a.i:tn2b.active?tn2b.i:tn2c.active?tn2c.i:'';
+  const V=THREE.Vector3,R=PRESET_REF,step=tn2a.active?tn2a.i:tn2b.active?tn2b.i:tn2c.active?tn2c.i:'';
   const rings=((activeLab()||{}).rings||[]).filter(g=>g.visible).map(g=>g.getWorldPosition(new V()));   // vật cần kéo / chỗ cần thả của thao tác luôn nằm trong khung
   const key=[presetKey,step,aspect.toFixed(3),fx.toFixed(3),...rings.map(c=>c.x.toFixed(1)+','+c.z.toFixed(1))].join('|');
   if(fitCache.k===key) return fitCache.r;
@@ -5365,10 +4168,8 @@ let presetKey='',preset=null;
 const CAM_FOLLOW=false;
 function stepPreset(){
   if(!CAM_FOLLOW) return null;
-  const b=pa1.active?'pa1':pa2.active?'pa2':tn2a.active?'tn2a':tn2b.active?'tn2b':tn2c.active?'tn2c':'';
-  let st=b==='pa1'?PA1_ORDER[pa1.i]:b?({pa2,tn2a,tn2b,tn2c})[b].i:'';
-  if(st==='seed'&&(pa1.twTouched||(drag&&lab&&drag.g===lab.spoon)||pa1.grabCount>0||pa1.scooped)){ pa1.twTouched=true; st='seedTw'; }
-  if(b==='pa2'){ if(st===0&&(pa2.paperTouched||(pa2Drag&&lab2&&pa2Drag.o===lab2.paper))){ pa2.paperTouched=true; st='paper'; } if(st===6&&(pa2.playing||pa2.minutes>0)) st='measure'; }
+  const b=tn2a.active?'tn2a':tn2b.active?'tn2b':tn2c.active?'tn2c':'';
+  let st=b?({tn2a,tn2b,tn2c})[b].i:'';
   if(b==='tn2c'&&st===1&&(tn2c.twTouched||(tn2cDrag&&lab5&&tn2cDrag.o===lab5.tweezers)||tn2c.count[0]+tn2c.count[1]>0)){ tn2c.twTouched=true; st='tw'; }
   if(b==='tn2a'&&st===7&&(tn2a.playing||tn2a.minutes>0||tn2a.records[1].length)) st='measure2';
   const P=VIEW_PRESET[b]||{};let p=st in P?P[st]:null; while(p!==null&&typeof p!=='object') p=p in P?P[p]:null;   // giá trị là tên/khoá của góc dùng chung (kể cả khoá 0)
@@ -5377,7 +4178,7 @@ function stepPreset(){
   return under||focus?null:preset;
 }
 function computeWant(){
-  const sc=pa1.active?'pa1':pa2.active?'pa2':tn2a.active?'tn2a':tn2b.active?'tn2b':tn2c.active?'tn2c':'prep';
+  const sc=tn2a.active?'tn2a':tn2b.active?'tn2b':tn2c.active?'tn2c':'prep';
   if(sc!==camScene){ camScene=sc; camPan.set(0,0,0); presetKey=''; }   // đổi cảnh: bỏ phần dịch điểm nhìn
   computeWant0();
   if(CAM_FREE){ want.target.add(camPan); want.eye.add(camPan); }
@@ -5399,8 +4200,8 @@ function computeWant0(){
     want.target.copy(center);want.eye.copy(center).add(new THREE.Vector3(0,.22,1).normalize().multiplyScalar(d));
     return;
   }
-  const w=canvas.clientWidth||1,h=canvas.clientHeight||1,aspect=w/h,lab1=pa1.active&&!focus;
-  const bench=pa2.active||tn2a.active||tn2b.active||tn2c.active;   // bàn riêng của phương án 2 / thí nghiệm 2a: nhìn toàn bàn, không cận cảnh theo dụng cụ
+  const w=canvas.clientWidth||1,h=canvas.clientHeight||1,aspect=w/h;
+  const bench=tn2a.active||tn2b.active||tn2c.active;   // nhìn toàn bàn, không cận cảnh theo dụng cụ
   const ps=stepPreset();
   if(ps){   // góc đặt sẵn được đo trên máy tính (PRESET_REF); màn hẹp hơn hẳn (điện thoại, máy tính bảng) thì giữ hướng nhìn, lùi xa và dời tâm cho đủ dụng cụ
     const st=innerWidth>620&&document.querySelector('.steps'),cw=canvas.clientWidth||1,fx=st?Math.max(.5,1-(st.getBoundingClientRect().width+24)/cw):1,tan=1/2.7,R=PRESET_REF;
@@ -5408,15 +4209,26 @@ function computeWant0(){
     const d0=fit?fit.d:ps.d,d=d0*distance/16.5,c=fit?fit.t:ps.t;
     const sh=fit?(1-fx)*d0*tan*aspect:0,t=[c[0]+sh*Math.cos(yaw),c[1],c[2]-sh*Math.sin(yaw)];   // máy tính: giữ đúng góc đã đo
     want.target.set(...t); want.eye.set(t[0]+Math.sin(yaw)*Math.cos(pitch)*d,t[1]+Math.sin(pitch)*d,t[2]+Math.cos(yaw)*Math.cos(pitch)*d); return; }
-  const bc=(lab1||bench)&&!under?benchCam(aspect):null;
+  const bc=bench&&!under?benchCam(aspect):null;
   if(bc){ want.target.set(...bc.t); want.eye.set(bc.t[0]+Math.sin(yaw)*Math.cos(pitch)*bc.d,bc.t[1]+Math.sin(pitch)*bc.d,bc.t[2]+Math.cos(yaw)*Math.cos(pitch)*bc.d); return; }
-  const o=lab1||bench?[0,0,0]:offsetOf(focus),t=pa2.active?[innerWidth>820?.55:-.4,.45,.2]:tn2a.active||tn2b.active||tn2c.active?[innerWidth>820?.35:-.6,.55,.3]:lab1?PA1_VIEW.t:TARGETS[focus];
-  let dist=distance*(bench?.65:lab1?PA1_VIEW.fd:FOCUS_DIST[focus])*Math.max(1,(focus?.65:1.05)/aspect);
+  const o=bench?[0,0,0]:offsetOf(focus),t=bench?[innerWidth>820?.35:-.6,.55,.3]:TARGETS[focus];
+  let dist=distance*(bench?.65:FOCUS_DIST[focus])*Math.max(1,(focus?.65:1.05)/aspect);
   want.target.set(t[0]+o[0],t[1],t[2]+o[2]);   // chỉ theo dịch chuyển ngang
-  if(!lab1&&!bench&&!focus&&!under&&aspect<1.3){   // điện thoại / màn hẹp: lùi xa cho thấy đủ 14 dụng cụ ở bàn chuẩn bị
-    const f=prepFit(aspect),fd=f&&f.d*distance/16.5;
-    if(f&&fd>dist){ dist=fd; want.target.set(...f.t); }
+  if(!bench&&!focus&&!under){   // bàn chuẩn bị, toàn cảnh: khung đủ 13 dụng cụ vào phần màn hình không bị menu bước che
+    // hai vùng trống: bên trái menu (fx) hoặc bên dưới menu (fy); chọn vùng cho bàn hiện to hơn (khoảng cách nhỏ hơn)
+    const now=performance.now();if(!prepRects||now-prepRects.t>300){ prepRects={t:now,cards:innerWidth>620?[...document.querySelectorAll('.steps > *')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()):[],cr:canvas.getBoundingClientRect(),ab:(()=>{const ab=document.querySelector('.action-bar');return ab&&ab.offsetParent?ab.getBoundingClientRect():null;})()}; }
+    const cards=prepRects.cards,cr=prepRects.cr;let f=null,ox=0,oy=0;   // ox, oy: độ lệch tâm vùng trống so với tâm khung (đơn vị nửa khung)
+    if(cards.length){ const L=Math.min(...cards.map(r=>r.left)),B=Math.max(...cards.map(r=>r.bottom));
+      const abr=prepRects.ab,bot=abr&&abr.height?Math.min(cr.bottom,abr.top-8):cr.bottom;   // vùng dưới: trừ nút thao tác ở đáy
+      const ax=Math.max(.45,Math.min(1,(L-cr.left-24)/w)),ay=Math.max(.3,Math.min(1,(bot-B-16)/h));
+      const a=prepFit(aspect,ax,1),b=prepFit(aspect,1,ay);
+      if(a&&(!b||a.d<=b.d)){ f=a; ox=(cr.left+w/2-(cr.left+ax*w/2))/(w/2); } else if(b){ f=b; oy=((B+16+bot)/2-(cr.top+h/2))/(h/2); } }
+    else f=prepFit(aspect);
+    if(f){ const tan=1/2.7,fd=f.d*distance/16.5,sx=ox*fd*tan*aspect,sy=oy*fd*tan;   // dời tâm để bàn nằm giữa vùng trống (bên trái / bên dưới menu)
+      const cp=Math.cos(pitch),sp=Math.sin(pitch),up=[-Math.sin(yaw)*sp,cp,-Math.cos(yaw)*sp];   // hướng "lên" của khung hình
+      dist=fd; want.target.set(f.t[0]+sx*Math.cos(yaw)+sy*up[0],f.t[1]+sy*up[1],f.t[2]-sx*Math.sin(yaw)+sy*up[2]); }
   }
+
   want.eye.set(want.target.x+Math.sin(yaw)*Math.cos(pitch)*dist,want.target.y+Math.sin(pitch)*dist,want.target.z+Math.cos(yaw)*Math.cos(pitch)*dist);
 }
 /* ---- tối ưu hiệu năng ----
@@ -5455,8 +4267,7 @@ function render(){
   orientProbeButton(activeLab()?.probe);
   table.visible=!under;
   if(labTimerRoot)labTimerRoot.visible=!under&&!lqHideRoot;
-  trays.visible=!under&&!(pa1.active||pa2.active||tn2a.active||tn2b.active||tn2c.active);
-  pa1Trays.visible=!under&&pa1.active;
+  trays.visible=!under&&!(tn2a.active||tn2b.active||tn2c.active);
   shadowCheck();
   renderer.render(scene,camera);
   window.bellModel&&window.bellModel.onDraw&&window.bellModel.onDraw({eye:cur.eye.toArray(),target:cur.target.toArray(),w,h,under});
@@ -5495,8 +4306,8 @@ addEventListener('keydown',e=>{ if(CAM_DEBUG&&e.key==='1'&&!e.ctrlKey&&!e.metaKe
 camDbg.onclick=()=>{navigator.clipboard?.writeText(camDbg.textContent);camDbg.style.color='#ff6';setTimeout(()=>camDbg.style.color='#9f6',400);};
 let camDbgT=0;
 function camDebug(){
-  const f=v=>v.toFixed(2),b=pa1.active?'pa1':pa2.active?'pa2':tn2a.active?'tn2a':tn2b.active?'tn2b':tn2c.active?'tn2c':'prep',i=({pa1,pa2,tn2a,tn2b,tn2c})[b]?.i;
-  camDbg.textContent=`bench: ${b}${i!==undefined?'  step i='+i+(b==='pa1'?' ('+PA1_ORDER[i]+')':''):''}  focus=${focus}
+  const f=v=>v.toFixed(2),b=tn2a.active?'tn2a':tn2b.active?'tn2b':tn2c.active?'tn2c':'prep',i=({tn2a,tn2b,tn2c})[b]?.i;
+  camDbg.textContent=`bench: ${b}${i!==undefined?'  step i='+i:''}  focus=${focus}
 yaw=${f(yaw)} pitch=${f(pitch)} distance=${f(distance)}
 target=[${f(want.target.x)},${f(want.target.y)},${f(want.target.z)}]
 eye=[${f(want.eye.x)},${f(want.eye.y)},${f(want.eye.z)}]
@@ -5525,14 +4336,10 @@ function loop(now){
   camKeyMove(dt);
   camDt=dt; computeWant(); if(CAM_DEBUG&&now-camDbgT>200){ camDbgT=now; camDebug(); }
   if(!tween) camSlow=false;
-  if(tween){ const k=1-Math.exp(-dt*(camSlow?.9:pa1.active||pa2.active||tn2a.active||tn2b.active||tn2c.active?2.2:7)); cur.eye.lerp(want.eye,k); cur.target.lerp(want.target,k); if(cur.eye.distanceTo(want.eye)<.002&&cur.target.distanceTo(want.target)<.002) tween=false; dirty=true; }
+  if(tween){ const k=1-Math.exp(-dt*(camSlow?.9:tn2a.active||tn2b.active||tn2c.active?2.2:7)); cur.eye.lerp(want.eye,k); cur.target.lerp(want.target,k); if(cur.eye.distanceTo(want.eye)<.002&&cur.target.distanceTo(want.target)<.002) tween=false; dirty=true; }
   else if(!cur.eye.equals(want.eye)||!cur.target.equals(want.target)){ cur.eye.copy(want.eye); cur.target.copy(want.target); dirty=true; }
   if(stepPhysics(dt)) dirty=true;
   if(stepAnims(dt)) dirty=true;
-  if(stepScale(dt)) dirty=true;
-  if(pa1Phys(dt)) dirty=true;
-  pa1Tick(dt);
-  pa2Tick(dt);
   sensorLive();
   tn2aTick();
   tn2bTick(dt);
@@ -5542,8 +4349,6 @@ function loop(now){
   if(lab5&&tn2c.active&&lab5.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab5.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
   if(lab4&&tn2b.active&&lab4.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab4.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
   if(lab3&&tn2a.active&&lab3.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab3.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
-  if(lab2&&pa2.active&&lab2.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab2.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
-  if(lab&&pa1.active&&lab.rings.some(r=>r.visible)){ const s=1+.06*Math.sin(now*.006); lab.rings.forEach(r=>{ if(r.visible){ r.scale.setScalar((r.userData.base||1)*s); r.material.opacity=.55+.35*(.5+.5*Math.sin(now*.006)); } }); dirty=true; }
   if(dirty){ dirty=false; render(); }
   requestAnimationFrame(loop);
 }
@@ -5555,17 +4360,15 @@ rotate.onclick=()=>setAuto(!auto);
 view.onclick=()=>{ setAuto(false); setUnder(!under); };
 document.getElementById('reset').onclick=()=>{
   labTimerFocusSet(false);
-  setAuto(false); camPan.set(0,0,0); presetKey=''; focus=0; yaw=0; distance=16.5; setUnder(false); if(pa1.active) pitch=.62; if(pa2.active||tn2a.active||tn2b.active||tn2c.active) pitch=.7;
+  setAuto(false); camPan.set(0,0,0); presetKey=''; focus=0; yaw=0; distance=16.5; setUnder(false); if(tn2a.active||tn2b.active||tn2c.active) pitch=.7;
   draggables.forEach(g=>{ g.position.x=g.userData.home.x; g.position.z=g.userData.home.z; g.userData.lift=0; });
-  if(pa1.active) pa1Rings();   // pa1Rings bật lại túi vải của phương án 1 — chỉ gọi khi đang ở phương án 1
   dirty=true; window.bellModel.onFocusChange&&window.bellModel.onFocusChange(0);
 };
 const raycaster=new THREE.Raycaster(),ndc=new THREE.Vector2(),floor=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitP=new THREE.Vector3();
 function aim(e){ const r=canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1); raycaster.setFromCamera(ndc,camera); }
 const shown=o=>{ while(o){ if(!o.visible) return false; o=o.parent; } return true; };
 /* ---------------- vật lý nhẹ: va chạm trên mặt bàn ----------------
-   Vật đang kéo đẩy các vật khác ra (đẩy dây chuyền), không vật nào ra khỏi mép bàn.
-   Phương án 1: các vật khác đứng yên và chặn vật đang kéo, trừ cặp cần thả vào nhau (thìa → đĩa/túi, túi → bình). */
+   Vật đang kéo đẩy các vật khác ra (đẩy dây chuyền), không vật nào ra khỏi mép bàn. */
 const TABLE_EDGE={x0:-4.8,x1:4.8,z0:-2.15,z1:2.45};
 const box=g=>{ const f=g.userData.foot,p=g.position; return [p.x+f[0],p.x+f[1],p.z+f[2],p.z+f[3]]; };
 function keepOnTable(g){ const f=g.userData.foot; g.position.x=Math.min(TABLE_EDGE.x1-f[1],Math.max(TABLE_EDGE.x0-f[0],g.position.x)); g.position.z=Math.min(TABLE_EDGE.z1-f[3],Math.max(TABLE_EDGE.z0-f[2],g.position.z)); }
@@ -5582,26 +4385,17 @@ function shove(src,g){
   if(overlap(src,g)){ g.position[o.axis]=prev; const alt=overlap(src,g,o.axis==='x'?'z':'x'); if(alt){ g.position[alt.axis]+=alt.sign*alt.d; keepOnTable(g); } }
   wake(g);
 }
-function passThrough(a,b){
-  if(!pa1.active||!lab) return false;
-  // thao tác tự do: nhíp luôn tới được đĩa hạt / túi 1, túi vải luôn tới được miệng các bình (không bị vật khác chặn)
-  const pair=(x,y)=>(a===x&&b===y)||(a===y&&b===x);
-  return pair(lab.spoon,lab.dish)||pair(lab.spoon,lab.bag[0])||lab.bag.some(g=>lab.flasks.some(f=>pair(g,f)));
-}
-function tableDraggables(){
-  return [...draggables,labTimerRoot,...benchTimers()].filter(Boolean);
-}
+function tableDraggables(){ return [...draggables,labTimerRoot,...benchTimers()].filter(Boolean); }
 function collide(mover){
   keepOnTable(mover);
-  const others=tableDraggables().filter(g=>g!==mover&&g.userData.foot&&shown(g)&&!passThrough(mover,g));
+  const others=tableDraggables().filter(g=>g!==mover&&g.userData.foot&&shown(g));
   for(let it=0;it<4;it++){
     let any=false;
     for(const g of others){
       const o=overlap(mover,g); if(!o) continue; any=true;
-      if(pa1.active){ mover.position[o.axis]-=o.sign*o.d; continue; }      // phương án 1: vật khác cố định
-      shove(mover,g);
+            shove(mover,g);
     }
-    if(!pa1.active) for(let k=0;k<6;k++){      // đẩy dây chuyền: tách các vật đang chồng lên nhau
+    for(let k=0;k<6;k++){      // đẩy dây chuyền: tách các vật đang chồng lên nhau
       let sep=false;
       for(let i=0;i<others.length;i++) for(let j=i+1;j<others.length;j++){
         const a=others[i],b=others[j],o=overlap(a,b); if(!o) continue; sep=true;
@@ -5628,10 +4422,10 @@ function floorPoint(e){ aim(e); return raycaster.ray.intersectPlane(floor,hitP);
    (bình, cốc, đĩa gắn với điểm cắm cảm biến / chỗ rót nên không được đổi vị trí). Vật đặt trên / trong vật được cầm
    (nút, hạt, nước…) đi cùng. Bấm (không kéo) vẫn là thao tác bấm cũ của bàn (mở nút, đốt diêm…). */
 const PEEK_LIFT=.4;let peek=null;
-function benchIdle(){ const s=pa2.active?pa2:tn2a.active?tn2a:tn2b.active?tn2b:tn2c.active?tn2c:null,L=activeLab();
+function benchIdle(){ const s=tn2a.active?tn2a:tn2b.active?tn2b:tn2c.active?tn2c:null,L=activeLab();
   return !!(s&&L&&!benchBusy()&&!anims.length&&!L.flow&&!s.playing&&!s.timing&&!s.incubating&&!s.openRun&&!s.boiledRun); }
 function peekPick(e){
-  const L=activeLab(); if(!L||pa1.active||!benchIdle()) return null;
+  const L=activeLab(); if(!L||!benchIdle()) return null;
   aim(e); const hit=raycaster.intersectObject(L.root,true).find(h=>shown(h.object)&&h.object.isMesh); if(!hit) return null;
   let o=hit.object; while(o.parent&&o.parent!==L.root) o=o.parent; if(o.parent!==L.root) return null;
   if(o.userData.tray||(L.rings||[]).includes(o)||o===L.probe||o===L.sensor||o===L.stream) return null;
@@ -5645,7 +4439,7 @@ function peekPick(e){
 }
 function probePowerHit(e){
     const L=activeLab();
-    if(!L?.probe?.co2Body||!L.args||pa1.active||!shown(L.probe))return null;
+    if(!L?.probe?.co2Body||!L.args||!shown(L.probe))return null;
     const P=probePower(L);if(!P.all.length)return null;
     L.probe.updateWorldMatrix(true,true);
     aim(e);
@@ -5672,8 +4466,8 @@ function sensorCollectHit(e,L=activeLab()){
 }
 function sensorCollect(L){
   const measurement=labMeasure();
-  const key=pa2.active?'pa2':tn2a.active?'tn2a':tn2b.active?'tn2b':'tn2c';
-  const emit={pa2:pa2Emit,tn2a:tn2aEmit,tn2b:tn2bEmit,tn2c:tn2cEmit}[key];
+  const key=tn2a.active?'tn2a':tn2b.active?'tn2b':'tn2c';
+  const emit={tn2a:tn2aEmit,tn2b:tn2bEmit,tn2c:tn2cEmit}[key];
   if(!measurement?.running&&sensorBlocked(L,emit))return;
   if(!measurement){emit({warn:L.args?.[2]==='ĐO XONG'?'Bình này đã đo xong.':'Lắp đầu dò vào bình trước khi thu thập số liệu.'});return;}
   if(measurement.noPlay)return;
@@ -5681,7 +4475,7 @@ function sensorCollect(L){
   if(bench?.state().awaiting){emit({warn:'Ghi số liệu vào phiếu trước khi đo phút tiếp theo.'});return;}
   if(document.querySelector('.modal[data-recording]:not([hidden])'))return;
   bench?.play(!measurement.running);
-  ({pa2:pa2Screen,tn2a:tn2aScreen,tn2b:tn2bScreen,tn2c:tn2cScreen})[key]();
+  ({tn2a:tn2aScreen,tn2b:tn2bScreen,tn2c:tn2cScreen})[key]();
 }
 /* Nhấn giữ thì nút lún, thả tay thì bật hoặc tắt máy. */
 { let pp=null;
@@ -5699,8 +4493,8 @@ function sensorCollect(L){
     if(P.probe)probePowerPress(P.L,false);
     if(t==='pointerup'&&P.L===activeLab()&&Math.hypot(e.clientX-P.x,e.clientY-P.y)<10){
       if(P.probe){
-        const key=pa2.active?'pa2':tn2a.active?'tn2a':tn2b.active?'tn2b':'tn2c';
-        const emit={pa2:pa2Emit,tn2a:tn2aEmit,tn2b:tn2bEmit,tn2c:tn2cEmit}[key];
+        const key=tn2a.active?'tn2a':tn2b.active?'tn2b':'tn2c';
+        const emit={tn2a:tn2aEmit,tn2b:tn2bEmit,tn2c:tn2cEmit}[key];
         probePowerToggle(P.L,emit,window.bellModel?.[key]);
       }else if(sensorCollectHit(e,P.L))sensorCollect(P.L);
     }
@@ -5711,12 +4505,6 @@ canvas.addEventListener('pointerdown',e=>{
   setAuto(false); try{ canvas.setPointerCapture(e.pointerId); }catch(err){} pointers.set(e.pointerId,{x:e.clientX,y:e.clientY}); pinch=0;
   camPanMode=CAM_FREE&&pointers.size===1&&(e.button===2||e.shiftKey); if(camPanMode) return;   // debug: dịch điểm nhìn, không cầm vật
   if(pointers.size===1){
-    if(pa2.active){
-      if(pa2Down(e)){ window.sfx?.('pick'); pa2Hover(null); return; }      // phương án 2: kéo vật của bước hiện tại
-      { const pk=peekPick(e); if(pk){ peek={...pk,e,click:pa2ClickAt,x0:e.clientX,y0:e.clientY,on:false}; return; } }   // có thể là cầm lên: chờ xem kéo hay bấm
-      if(pa2ClickAt(e)) return;                        // bước 4: bấm vào bình để mở nút
-      if(e.pointerType!=='mouse') pa2Hover(pa2Pick(e),true);      // chạm vào dụng cụ (điện thoại): hiện tên
-    }
     if(tn2c.active){
       if(tn2cDown(e)){ window.sfx?.('pick'); tn2cHover(null); return; }      // thí nghiệm 2c: kéo nhíp / que diêm / màng bọc / đầu dò
       if(tn2cMatchDown(e)){ e.stopPropagation(); return; }   // nhấn vào hộp diêm: chờ kéo để quẹt
@@ -5751,14 +4539,8 @@ canvas.addEventListener('pointerdown',e=>{
       if(e.pointerType!=='mouse') tn2aHover(tn2aPick(e),true);
     }
     const h=pickHit(e);
-    if(h&&pa1.active){
-      const sk=stopperOf(h.obj); if(sk>=0&&stopperDown(sk,e)){ window.sfx?.('pick'); return; }      // nút cao su: cầm nhấc lên
-      if(pa1CanDrag(h.g)){ const p=floorPoint(e); if(p){ drag={g:h.g,dx:h.g.position.x-p.x,dz:h.g.position.z-p.z}; h.g.userData.lift=.22; canvas.style.cursor='grabbing'; dirty=true; window.sfx?.('pick'); } return; }
-      if(pa1Click(h.g,h.obj)) return;
-      return;      // phương án 1: các vật khác không kéo được — kéo nền để xoay
-    }
     const p=h&&floorPoint(e);
-    if(!h&&!(pa1.active||pa2.active||tn2a.active||tn2b.active||tn2c.active)) bgClick={x0:e.clientX,y0:e.clientY};
+    if(!h&&!(tn2a.active||tn2b.active||tn2c.active)) bgClick={x0:e.clientX,y0:e.clientY};
     if(h&&p){ drag={g:h.g,dx:h.g.position.x-p.x,dz:h.g.position.z-p.z,x0:e.clientX,y0:e.clientY,moved:0}; h.g.userData.lift=.22; canvas.style.cursor='grabbing'; dirty=true; return; }
   }
   if(drag){ drag.g.userData.lift=0; drag=null; }
@@ -5772,8 +4554,7 @@ canvas.addEventListener('pointermove',e=>{
   if(!prev&&tn2c.active){ const g=tn2cPick(e); tn2cHover(g); canvas.style.cursor=tn2cHit(e)?'grab':g?'pointer':'default'; return; }
   if(!prev&&tn2b.active){ const g=tn2bPick(e); tn2bHover(g); canvas.style.cursor=(g&&(g===lab4.lightTimer||g===lab4.thirdTimer))||tn2bHit(e)?'grab':g?'pointer':'default'; return; }
   if(!prev&&tn2a.active){ const g=tn2aPick(e); tn2aHover(g); canvas.style.cursor=(g&&g===lab3.lightTimer)||tn2aHit(e)?'grab':g?'pointer':'default'; return; }
-  if(!prev&&pa2.active){ const g=pa2Pick(e); pa2Hover(g); canvas.style.cursor=pa2Hit(e)?'grab':g?'pointer':'default'; return; }
-  if(!prev){ const h=pickHit(e),g=h&&h.g; if(pa1.active&&lab) pa1Hover(g||cupAt(e)); canvas.style.cursor=g&&(!pa1.active||pa1CanDrag(g)||stopperOf(h.obj)>=0)?'grab':g?'pointer':'default'; return; }
+    if(!prev){ const h=pickHit(e),g=h&&h.g; canvas.style.cursor=g?'grab':'default'; return; }
   const dx=e.clientX-prev.x,dy=e.clientY-prev.y; pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(bgClick&&(pointers.size>1||Math.hypot(e.clientX-bgClick.x0,e.clientY-bgClick.y0)>5)) bgClick=null;   // đã xoay / zoom: không còn là bấm
   if(camPanMode&&pointers.size===1){   // dịch theo mặt phẳng màn hình, tỉ lệ theo khoảng cách mắt–điểm nhìn
@@ -5784,7 +4565,7 @@ canvas.addEventListener('pointermove',e=>{
     if(!peek.on&&Math.hypot(e.clientX-peek.x0,e.clientY-peek.y0)>6){ const p0=floorPoint(peek.e); if(p0){ peek.on=true; peek.home=peek.bundle.map(c=>c.position.clone()); peek.p0=p0.clone(); window.sfx?.('pick'); } }
     if(peek.on){ const p=floorPoint(e); if(p){ const dx=p.x-peek.p0.x,dz=p.z-peek.p0.z; peek.bundle.forEach((c,i)=>c.position.set(peek.home[i].x+dx,peek.home[i].y+PEEK_LIFT,peek.home[i].z+dz)); dirty=true; } canvas.style.cursor='grabbing'; }
     return; }
-  if(stopperMove(e)||pa2Move(e)||tn2aMove(e)||tn2bMove(e)||tn2cMove(e)) return;
+  if(tn2aMove(e)||tn2bMove(e)||tn2cMove(e)) return;
   if(drag){
     const p=floorPoint(e); if(!p) return;
     drag.moved=Math.max(drag.moved||0,Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)); if(drag.x0!==undefined&&drag.moved<5) return;   // nhích tay chưa tính là kéo
@@ -5801,13 +4582,11 @@ canvas.addEventListener('pointermove',e=>{
   if(peek&&!pointers.size){ const P=peek; peek=null;
     if(P.on){ P.bundle.forEach((c,i)=>animateTo(c,P.home[i].toArray(),.45,null,.25)); window.sfx?.('drop'); }   // thả tay: về chỗ cũ
     else if(e.type==='pointerup') P.click(P.e); }   // không kéo: thao tác bấm như cũ
-  if(stopDrag&&!pointers.size) stopperUp();
-  if(pa2Drag&&!pointers.size) pa2Up();
-  if(tn2aDrag&&!pointers.size) tn2aUp(e.type!=='pointerup');
+      if(tn2aDrag&&!pointers.size) tn2aUp(e.type!=='pointerup');
   if(tn2bDrag&&!pointers.size) tn2bUp(e.type!=='pointerup');
   if(tn2cDrag&&!pointers.size) tn2cUp(e.type!=='pointerup');
   if(bgClick&&!pointers.size){ const c=e.type==='pointerup'; bgClick=null; if(c) window.bellModel.onPick&&window.bellModel.onPick(0); }   // bàn chuẩn bị: bấm ra ngoài → đóng ghi chú, về góc tổng quan
-  if(drag&&!pointers.size){ const g=drag.g,click=drag.x0!==undefined&&drag.moved<5; g.userData.lift=0; drag=null; if(pa1.active) pa1Drop(g); else if(click&&e.type==='pointerup'&&g.userData.item) window.bellModel.onPick&&window.bellModel.onPick(g.userData.item); }   // bàn chuẩn bị: bấm (không kéo) vào dụng cụ → mở ghi chú, camera lại gần
+  if(drag&&!pointers.size){ const g=drag.g,click=drag.x0!==undefined&&drag.moved<5; g.userData.lift=0; drag=null; if(click&&e.type==='pointerup'&&g.userData.item) window.bellModel.onPick&&window.bellModel.onPick(g.userData.item); }   // bàn chuẩn bị: bấm (không kéo) vào dụng cụ → mở ghi chú, camera lại gần
   canvas.style.cursor='';
 }));
 canvas.addEventListener('wheel',e=>{ e.preventDefault(); setAuto(false); tween=false; camTouched=true; distance=Math.max(DMIN,Math.min(DMAX,distance*Math.exp(e.deltaY*.001))); },{passive:false});
@@ -5823,33 +4602,19 @@ window.addEventListener('resize',()=>{ dirty=true; });
 document.addEventListener('visibilitychange',()=>{ tn2aLastTime=null;tn2bLastTime=null; if(document.hidden&&auto) setAuto(false); else if(!document.hidden) dirty=true; });
 canvas.addEventListener('webglcontextlost',e=>{ e.preventDefault(); setAuto(false); fail('Kết nối đồ họa bị gián đoạn. Tải lại trang để tiếp tục xem.'); });
 
-/* nhãn nổi trên các vật của phương án 1 (phần giao diện vẽ, engine chỉ trả toạ độ 3D) */
-function pa1Tags(){
-  if(!pa1.active||!lab) return [];
-  const L=lab,t=[],h=pa1.hours;
-  // tên bình chỉ hiện khi rê chuột / chạm vào bình
-  L.flasks.forEach((f,k)=>{ if((TAGS_ALL||pa1.hover===f)) t.push({text:`Bình ${k+1} · 50 ml nước vôi ${k===0&&h>=1?'(vẩn đục)':'trong'}`,p:[f.position.x,1.72,f.position.z]}); });
-  L.bag.forEach((b,k)=>{ if(b.visible&&(TAGS_ALL||pa1.hover===b)) t.push({text:k?'Túi vải 2 (rỗng)':pa1.seeded?'Túi vải 1 · có hạt':'Túi vải 1',p:[b.position.x,.3,b.position.z]}); });
-  if(TAGS_ALL||pa1.hover===L.dish) t.push({text:'Hạt đậu xanh nảy mầm',p:[L.dish.position.x,.8,L.dish.position.z]});
-  if(L.cup&&(TAGS_ALL||pa1.hover===L.cup)) t.push({text:`Cốc 50 ml nước vôi để hở · ${h>=1.5?'váng mỏng trên mặt':h>0?'hơi có váng':'trong'}`,p:[L.cup.position.x,1.3,L.cup.position.z]});
-  if(L.spoon&&(TAGS_ALL||pa1.hover===L.spoon)){ const b=new THREE.Box3().setFromObject(L.spoon),c=b.getCenter(new THREE.Vector3());   // nhãn nằm trên đỉnh nhíp, không che nhíp khi đang cầm dựng lên
-    t.push({text:pa1.scooped?'Nhíp gắp · đang kẹp hạt':'Nhíp gắp hạt',p:[c.x,b.max.y+.15,c.z]}); }
-  return t;
-}
 window.bellModel={
   speed:()=>labSpeed,fast:LAB_FAST,setSpeed:labSetSpeed,   // tua nhanh thời gian đo (×LAB_FAST) / về tốc độ thật
   getState:()=>({yaw,pitch,distance,auto,under,focus}),
   render:()=>{ computeWant(); cur.eye.copy(want.eye); cur.target.copy(want.target); tween=false; render(); },
-  resetView:()=>{ setAuto(false); camPan.set(0,0,0); presetKey=''; focus=0; yaw=0; distance=16.5; setUnder(false); pitch=pa1.active?.62:pa2.active||tn2a.active||tn2b.active||tn2c.active?.7:PREP_PITCH; tween=true; dirty=true; },   // góc nhìn ban đầu, không dời đồ vật
+  resetView:()=>{ setAuto(false); camPan.set(0,0,0); presetKey=''; focus=0; yaw=0; distance=16.5; setUnder(false); pitch=tn2a.active||tn2b.active||tn2c.active?.7:PREP_PITCH; tween=true; dirty=true; },   // góc nhìn ban đầu, không dời đồ vật
   setFocus:n=>{ focus=n; if(under) setUnder(false); else{ pitch=Math.max(pitch,-.16); tween=true; } setAuto(false); },
   offsetOf,
   autoView:()=>{ camTouched=false; camPan.set(0,0,0); presetKey=''; dirty=true; },   // về góc tự động / góc đặt sẵn của bước
   // đang cầm vật: mọi đích vật đó tương tác được (vòng nét đứt xanh); ok = vật đang đủ gần để thả vào đích đó. Không cầm gì: không hiện gì.
   guide:()=>{
-    const V=THREE.Vector3,list=[],D=pa2.active?pa2Drag:tn2a.active?tn2aDrag:tn2b.active?tn2bDrag:tn2c.active?tn2cDrag:null;
-    const T=pa2.active?pa2Targets:tn2a.active?tn2aTargets:tn2b.active?tn2bTargets:tn2c.active?tn2cTargets:null;
+    const V=THREE.Vector3,list=[],D=tn2a.active?tn2aDrag:tn2b.active?tn2bDrag:tn2c.active?tn2cDrag:null;
+    const T=tn2a.active?tn2aTargets:tn2b.active?tn2bTargets:tn2c.active?tn2cTargets:null;
     if(D&&T) T(D.key).filter(t=>!t.why).forEach(t=>list.push([t.o,dropDist(D.o,t.o)<(D.key==='probe'?DROP_PROBE:DROP_ITEM)]));
-    else if(pa1.active) list.push(...pa1DragTargets());
     {const Cq=lqContext();if(Cq){const q=lqState(Cq);if(q.drag){   // đang kéo một đầu dò (LabQuest): vòng xanh ở các bình chưa có đầu dò, đặc khi đủ gần
       const p=q.probes[q.drag.j],S=Cq.L.sensor.position,x=p.position.x+S.x,z=p.position.z+S.z;
       Cq.L.flasks.forEach((f,k)=>{if(Cq.s.open[k]&&!q.assign.includes(k))list.push([f,Math.hypot(f.position.x-x,f.position.z-z)<DROP_PROBE]);});}}}
@@ -5882,7 +4647,7 @@ window.bellModel={
     return from?{from,to}:null;
   },
   setShowNames:on=>{ TAGS_ALL=!!on; dirty=true; },
-  tags:()=>pa2.active?pa2Tags():tn2a.active?tn2aTags():tn2b.active?tn2bTags():tn2c.active?tn2cTags():pa1Tags(),
+  tags:()=>tn2a.active?tn2aTags():tn2b.active?tn2bTags():tn2c.active?tn2cTags():[],
   tn2c:{enter:tn2cEnter,exit:tn2cExit,state:tn2cState,hint:tn2cHint,
     checkSeal:()=>{ if(tn2c.active&&tn2c.probeAt>=0) sealCheck(lab5,tn2cEmit); },quick:tn2cQuick,timer:()=>{},setClock5:tn2cSetMeasClock5,
     // đo bình đang cắm cảm biến; lúc bắt đầu đo ghi lại bình đã có que diêm + màng bọc hay chưa
@@ -5936,25 +4701,6 @@ window.bellModel={
     restart:()=>{ tn2aHalt(); Object.assign(tn2a,TN2A_FRESH()); tn2aApply(); tn2aEmit(); },
     set onChange(f){ tn2a.onChange=f; }
   },
-  pa2:{enter:pa2Enter,exit:pa2Exit,state:pa2State,quick:pa2Quick,hint:pa2Hint,
-    play:on=>{if(!pa2.active||!pa2.attached||pa2.awaiting||pa2.records.length>=5||pa2.incubating||pa2Busy)return;if(on&&sensorBlocked(lab2,pa2Emit))return;const first=on&&!pa2.records.length&&!pa2.minutes;if(first)pa2.measLoose=!!lab2.probeLoose;pa2.playing=on;pa2Emit(first&&lab2.probeLoose?{warn:'Cảm biến cắm chưa kín – CO₂ lọt ra, số đo sẽ thấp.'}:null);},
-    checkSeal:()=>{ if(pa2.active&&pa2.attached) sealCheck(lab2,pa2Emit); },
-    // ủ 3 ngày: đĩa nào đang có hạt trên giấy ẩm thì nảy mầm (kết quả quyết định lúc bắt đầu ủ)
-    incubate:()=>{if(!pa2.active||!pa2CanIncubate()||pa2Busy)return;pa2.dayEnd=Math.floor(pa2.days+1e-6)+1;pa2.incubating=true;pa2Emit();},
-    record:()=>{if(!pa2.active||!pa2.awaiting)return null;const row={minute:Math.round(pa2.minutes),ppm:lab2.checkpointPPM??pa2PPM()};pa2.records.push(row);pa2.awaiting=false;pa2Apply();return row;},
-    restart:()=>{pa2Halt();Object.assign(pa2,PA2_FRESH());pa2Apply();pa2Emit();},
-    set onChange(f){pa2.onChange=f;}
-  },
-  pa1:{
-    order:PA1_ORDER,
-    enter:pa1Enter,exit:pa1Exit,restart:pa1Restart,
-    state:()=>{ pa1Sync(); const a=pa1Action(); return {rowLabels:[0,1].map(k=>pa1.inFlask[k]===0?'Có hạt nảy mầm':pa1.inFlask[k]===1?'Túi rỗng (đối chứng)':null),i:pa1.i,action:a,grab:pa1.grabCount,hours:pa1.hours,playing:pa1.playing,active:pa1.active,busy:pa1Busy,goals:pa1Goals(),
-      quick:!pa1Busy&&!pa1.playing&&!['wait','sheet'].includes(a)}; },
-    quick:()=>{ if(!anims.length&&!pa1.playing) pa1Do(); },
-    play:on=>{ if(pa1Busy&&on) return; pa1.playing=on&&pa1.hours<2; pa1Emit(); },
-    next:()=>pa1Do(),
-    set onChange(f){ pa1.onChange=f; },
-  },
   onDraw:null,onFocusChange:null,onPick:null,
 };
 /* LabQuest multi-probe experiment controller. Units: seconds / ppm / °C / %RH.
@@ -5986,11 +4732,14 @@ function lqConnect(){
 }
 function lqCanRun(C,q){return q.mounted&&q.connected&&q.warm>=180&&q.elapsed<300&&(C.key==='tn2a'?(C.s.hours>=2&&C.s.measSeconds===300):C.s.measSeconds===300);}
 const LQ_SHEET={tn2a:'a',tn2b:'b',tn2c:'c'};
+window.lqContext=lqContext;window.lqState=lqState;window.lqMinuteMissing=lqMinuteMissing;window.LQ_SHEET=LQ_SHEET;   // bảng bước (script thường) đọc trạng thái LabQuest: guidedNext, target2D
+window.__lqMounted=key=>{ const C=lqContext(); return !!C&&C.key===key&&!!lqState(C).mounted; };   // bảng bước hỏi: đã lắp đầu dò chưa (hiện thanh tốc độ)
 let lqAutoExp=false;   // mở phiếu thì tự mở rộng màn hình LabQuest để đọc số; đóng phiếu thì thu lại
 function lqOpenSheet(C,minute){
-  try{window.__openP3(LQ_SHEET[C.key],1,minute);}catch(err){console.error('lqOpenSheet',err);}
+  const missing=minute>0?lqMinuteMissing(C,minute):-1;
+  try{window.__openP3(LQ_SHEET[C.key],missing>=0?missing+1:1,minute);}catch(err){console.error('lqOpenSheet',err);}
   if(!lqPanel.classList.contains('expanded')){lqPanel.classList.add('expanded');lqAutoExp=true;}
-  requestAnimationFrame(()=>{const card=document.querySelector('#p1Modal .modal-card');if(!card||!lqAutoExp)return;const room=card.getBoundingClientRect().left-lqPanel.getBoundingClientRect().left-12;lqPanel.style.maxWidth=Math.max(285,room)+'px';});   // không đè lên phiếu
+  requestAnimationFrame(()=>{const card=document.querySelector('#p3Modal .modal-card');if(!card||!lqAutoExp)return;const room=card.getBoundingClientRect().left-lqPanel.getBoundingClientRect().left-12;lqPanel.style.maxWidth=Math.max(285,room)+'px';});   // không đè lên phiếu
 }
 function lqMinuteMissing(C,minute){   // bình nào chưa ghi số của phút này vào phiếu
  const id=LQ_SHEET[C.key];
@@ -6000,7 +4749,7 @@ function lqRunToggle(){
  const C=lqContext();if(!C)return;const q=lqState(C);
  if(q.awaiting){
   const miss=lqMinuteMissing(C,q.awaiting);
-  if(miss>=0){C.emit({warn:`Em hãy ghi nồng độ CO₂ của bình ${miss+1} ở phút ${q.awaiting} vào phiếu.`});lqOpenSheet(C,q.awaiting);return;}
+  if(miss>=0){C.emit({warn:`Em hãy điền số CO₂ của bình ${miss+1} ở phút ${q.awaiting} vào phiếu trước khi đo tiếp.`});lqOpenSheet(C,q.awaiting);return;}
   q.awaiting=0;q.running=true;C.emit();lqDraw(C);return;
  }
  if(C.key==='tn2a'&&q.mounted&&q.connected&&q.warm>=180&&C.s.hours<2){C.emit({warn:'Chiếu đèn bình 2 đủ 2 giờ rồi mới bắt đầu đo.'});return;}
@@ -6027,7 +4776,7 @@ function lqTryFinish(C,q){   // đủ đầu dò + mẫu xong → bắt đầu p
 }
 function lqFinish(C,q){   // đủ đầu dò ở mọi bình: bắt đầu phiên đo
  C.s.playing=false;C.s.awaiting=false;C.s.probeAt=-1;C.L.autoStartPending=false;
- q.awaiting=0;q.mounted=true;q.connected=false;q.warm=0;q.running=false;q.elapsed=0;q.next=0;q.samples=[];C.s.records=C.s.records.map(()=>[]);q.records=C.s.records;
+ q.awaiting=0;q.mounted=true;q.connected=false;q.warm=0;q.running=false;q.elapsed=0;q.next=0;q.samples=[];C.s.records=C.s.records.map(()=>[]);q.records=C.s.records;window.__clearMins?.(LQ_SHEET[C.key]);
   C.s.minutes=0;
  if(C.key==='tn2a')C.s.litAtMeasure.fill(C.s.hours);
  if(C.key==='tn2b')C.s.measCond=C.L.flasks.map((_,k)=>tn2bCond(k));
@@ -6054,12 +4803,12 @@ function lqMount(){
 function lqUnmount(){
  const C=lqContext();if(!C||C.busy)return;const q=lqState(C);q.awaiting=0;q.mounted=false;q.connected=false;q.running=false;q.assign.fill(-1);C.L.corks.forEach(c=>c.visible=true);C.apply();lqDraw(C);dirty=true;
 }
-function lqReset(C){const q=lqState(C);q.awaiting=0;q.running=false;q.elapsed=0;q.next=0;q.samples=[];C.s.records=C.s.records.map(()=>[]);q.records=C.s.records;C.s.minutes=0;C.s.awaiting=false;C.s.playing=false;C.emit();lqDraw(C);}
+function lqReset(C){const q=lqState(C);q.awaiting=0;q.running=false;q.elapsed=0;q.next=0;q.samples=[];C.s.records=C.s.records.map(()=>[]);q.records=C.s.records;window.__clearMins?.(LQ_SHEET[C.key]);C.s.minutes=0;C.s.awaiting=false;C.s.playing=false;C.emit();lqDraw(C);}
 function lqDraw(C){
  const q=lqState(C),ctx=C.L.display.getContext('2d'),w=1024,h=640,ch=q.channel;
  const names={co2:'CO₂',temp:'Nhiệt độ',rh:'Độ ẩm'},units={co2:'ppm',temp:'°C',rh:'%RH'};
- const ready=lqCanRun(C,q),latest=q.samples.at(-1)?.values,waitLight=C.key==='tn2a'&&q.mounted&&q.connected&&q.warm>=180&&C.s.hours<2,waitClock=q.mounted&&q.connected&&q.warm>=180&&!waitLight&&C.s.measSeconds!==300&&!q.elapsed;
- const status=!q.mounted?'CHỜ LẮP ĐẦU DÒ':!q.connected?'CHỜ KẾT NỐI ĐẦU DÒ':waitLight?'CHỜ CHIẾU SÁNG ĐỦ 2 GIỜ':waitClock?'CHỜ ĐẶT ĐỒNG HỒ 5 PHÚT':!ready&&q.warm<180?`LÀM NÓNG · ${Math.ceil(180-q.warm)} s`:q.awaiting?`PHÚT ${q.awaiting} · GHI VÀO PHIẾU`:q.running?'ĐANG ĐO ĐỒNG THỜI':q.elapsed>=300?'ĐÃ ĐO ĐỦ 5 PHÚT':q.elapsed?'TẠM DỪNG':'SẴN SÀNG';
+ const ready=lqCanRun(C,q),latest=q.samples.at(-1)?.values,missing=q.awaiting?lqMinuteMissing(C,q.awaiting):-1,waitLight=C.key==='tn2a'&&q.mounted&&q.connected&&q.warm>=180&&C.s.hours<2,waitClock=q.mounted&&q.connected&&q.warm>=180&&!waitLight&&C.s.measSeconds!==300&&!q.elapsed;
+ const status=!q.mounted?'CHỜ LẮP ĐẦU DÒ':!q.connected?'CHỜ KẾT NỐI ĐẦU DÒ':waitLight?'CHỜ CHIẾU SÁNG ĐỦ 2 GIỜ':waitClock?'CHỜ ĐẶT ĐỒNG HỒ 5 PHÚT':!ready&&q.warm<180?`LÀM NÓNG · ${Math.ceil(180-q.warm)} s`:q.awaiting?`PHÚT ${q.awaiting} · ${missing>=0?'ĐIỀN SỐ TRƯỚC KHI ĐO TIẾP':'ĐÃ GHI ĐỦ SỐ · ĐO TIẾP'}`:q.running?'ĐANG ĐO ĐỒNG THỜI':q.elapsed>=300?'ĐÃ ĐO ĐỦ 5 PHÚT':q.elapsed?'TẠM DỪNG':'SẴN SÀNG';
  ctx.setTransform(1,0,0,1,0,0);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.setLineDash([]);ctx.clearRect(0,0,w,h);ctx.fillStyle='#f4f7f6';ctx.fillRect(0,0,w,h);ctx.fillStyle='#203f44';ctx.fillRect(0,0,w,60);ctx.fillStyle='white';ctx.font='bold 24px system-ui';ctx.fillText('LabQuest 3  |  '+names[ch],24,39);ctx.font='18px system-ui';ctx.fillStyle='#9ce7d6';ctx.fillText('MÔ PHỎNG',865,37);
  ctx.fillStyle='#486267';ctx.font='18px system-ui';ctx.fillText(status,24,94);ctx.fillText(units[ch],32,132);
  const X=80,Y=145,W=650,H=360;let lo=0,hi=1000;
@@ -6071,7 +4820,8 @@ function lqDraw(C){
  }
  C.L.flasks.forEach((_,k)=>{
   ctx.strokeStyle=LQ_COLORS[k];ctx.lineWidth=3;ctx.setLineDash(k===1?[9,5]:k===2?[3,4]:[]);ctx.beginPath();q.samples.forEach((p,i)=>{const x=X+p.t/300*W,y=Y+H-(p.values[k][ch]-lo)/(hi-lo)*H;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle=LQ_COLORS[k];ctx.font='bold 23px system-ui';ctx.fillText('Bình '+(k+1),775,180+k*110);ctx.fillStyle='#25484b';ctx.font='24px system-ui';ctx.fillText(latest?(ch==='co2'?Math.round(latest[k][ch]):latest[k][ch].toFixed(1))+' '+units[ch]:'— '+units[ch],775,218+k*110);
+  {const sx=775,sy=162+k*110;ctx.fillStyle='#ffffff';ctx.strokeStyle='#c9d8d5';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect?ctx.roundRect(sx,sy,46,24,5):ctx.rect(sx,sy,46,24);ctx.fill();ctx.stroke();ctx.strokeStyle=LQ_COLORS[k];ctx.lineWidth=3;ctx.setLineDash(k===1?[9,5]:k===2?[3,4]:[]);ctx.beginPath();ctx.moveTo(sx+6,sy+12);ctx.lineTo(sx+40,sy+12);ctx.stroke();ctx.setLineDash([]);}   // chú giải: mẫu nét vẽ của bình
+  ctx.fillStyle=LQ_COLORS[k];ctx.font='bold 23px system-ui';ctx.fillText('Bình '+(k+1),831,182+k*110);ctx.fillStyle='#25484b';ctx.font='24px system-ui';ctx.fillText(latest?(ch==='co2'?Math.round(latest[k][ch]):latest[k][ch].toFixed(1))+' '+units[ch]:'— '+units[ch],831,218+k*110);
  });
  ctx.font='18px system-ui';ctx.fillStyle='#456765';ctx.fillText('Thời gian (phút)',310,558);ctx.fillText(`${String(Math.floor(q.elapsed/60)).padStart(2,'0')}:${String(Math.floor(q.elapsed%60)).padStart(2,'0')} / 05:00`,780,550);
  ctx.fillStyle='#dfeae7';ctx.fillRect(0,583,w,57);ctx.fillStyle='#275452';ctx.font='18px system-ui';ctx.fillText('CO₂    |    Nhiệt độ    |    Độ ẩm',24,618);ctx.fillText(C.L.flasks.length+' đầu dò · 1 mẫu / 2 s',742,618);
@@ -6082,7 +4832,7 @@ function lqDraw(C){
  document.getElementById('lqReadings').innerHTML=C.L.flasks.map((_,k)=>`<span style="border-left:3px solid ${LQ_COLORS[k]}">Bình ${k+1}: ${latest?latest[k][ch].toFixed(ch==='co2'?0:1):'—'} ${units[ch]}</span>`).join('');
  {const sp=document.getElementById('lqSpeed');if(sp&&sp.value!==String(labSpeed)&&[...sp.options].some(o=>o.value===String(labSpeed)))sp.value=String(labSpeed);}
  const btn=a=>lqPanel.querySelector(`[data-lq="${a}"]`);
- btn('mount').disabled=q.mounted||C.busy;btn('unmount').disabled=!q.assign.some(x=>x>=0)||C.busy;btn('run').disabled=!ready&&!(q.running);btn('connect').hidden=false;btn('connect').disabled=!q.mounted||q.connected||C.busy;btn('run').textContent=q.awaiting?'Đo tiếp':q.running?'Tạm dừng':q.elapsed?'Tiếp tục đo':'Bắt đầu đo';btn('sheet').hidden=!q.samples.length;btn('reset').disabled=!q.samples.length;btn('csv').disabled=!q.samples.length;
+ btn('mount').disabled=q.mounted||C.busy;btn('unmount').disabled=!q.assign.some(x=>x>=0)||C.busy;btn('run').disabled=!ready&&!(q.running);btn('connect').hidden=false;btn('connect').disabled=!q.mounted||q.connected||C.busy;btn('run').textContent=q.awaiting?(missing>=0?'Điền số trước':'Đo tiếp'):q.running?'Tạm dừng':q.elapsed?'Tiếp tục đo':'Bắt đầu đo';btn('sheet').hidden=!q.samples.length;btn('reset').disabled=!q.samples.length;btn('csv').disabled=!q.samples.length;
  lqPanel.querySelectorAll('[data-channel]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.channel===ch));dirty=true;
 }
 let lqLastNow=null,lqLastContext=null;
@@ -6099,7 +4849,7 @@ function lqTick(now){
  const q=lqState(C);if(q.records!==C.s.records){q.awaiting=0;q.mounted=false;q.connected=false;q.assign.fill(-1);q.running=false;q.samples=[];q.elapsed=0;q.warm=0;q.records=C.s.records;C.L.corks.forEach(c=>c.visible=true);}
  // No duplicate bench clocks: preparation timers remain available in the lesson controls.
  lqHideRoot=true;if(labTimerRoot)labTimerRoot.visible=false;
- if(lqAutoExp&&document.getElementById('p1Modal').hidden){lqAutoExp=false;lqPanel.classList.remove('expanded');lqPanel.style.maxWidth='';}
+ if(lqAutoExp&&document.getElementById('p3Modal').hidden){lqAutoExp=false;lqPanel.classList.remove('expanded');lqPanel.style.maxWidth='';}
  for(const t of [C.L.lightTimer,C.L.thirdTimer])if(t)t.visible=true;
  if(C.key==='tn2b'){[C.L.lightTimer,C.L.thirdTimer].forEach((t,i)=>{if(!t||t.userData.shifted2b)return;t.userData.shifted2b=true;const dx=TN2B_TIMER_SHIFT[0],dz=TN2B_TIMER_SHIFT[1]+(i===0?TN2B_TIMER_SHIFT[2]:0);t.position.x+=dx;t.position.z+=dz;if(t.userData.home){t.userData.home.x+=dx;t.userData.home.z+=dz;}dirty=true;});}   // kéo hai đồng hồ ngâm vào khung nhìn
  if(C.key==='tn2c'&&C.L.lightTimer&&!C.L.lightTimer.userData.atRoot&&labTimerRoot){const t=C.L.lightTimer,r=labTimerRoot.position;const DX=r.x+TN2C_CLOCK_AT[0],DZ=r.z+TN2C_CLOCK_AT[1];t.position.x=DX;t.position.z=DZ;if(t.userData.home){t.userData.home.x=DX;t.userData.home.z=DZ;}t.userData.atRoot=true;updateMeasTimer();dirty=true;}
@@ -6181,7 +4931,7 @@ lqPanel.addEventListener('click',e=>{
 }
 canvas.addEventListener('pointerdown',e=>{const C=lqContext();if(C&&lqState(C).mounted){aim(e);const q0=lqState(C);if(!q0.connected&&q0.probes.some(p=>probeBtnHit(p))){e.stopImmediatePropagation();window.sfx?.('pick');lqConnect();return;}
     if(raycaster.intersectObject(C.L.meter,true).length){e.stopImmediatePropagation();meterZoom=!meterZoom;tween=true;dirty=true;return;}if(C.L.flasks.some(f=>raycaster.intersectObject(f,true).length)||lqState(C).probes.some(p=>probeRay(p))){e.stopImmediatePropagation();return;}}},true);
-window.labQuest={state:()=>{const C=lqContext();if(!C)return null;const q=lqState(C);return {experiment:C.key,probes:q.probes.length,mounted:q.mounted,warm:q.warm,elapsed:q.elapsed,running:q.running,samples:q.samples,records:C.s.records};},mount:lqMount,unmount:lqUnmount};
+window.labQuest={state:()=>{const C=lqContext();if(!C)return null;const q=lqState(C);return {experiment:C.key,probes:q.probes.length,mounted:q.mounted,warm:q.warm,elapsed:q.elapsed,running:q.running,samples:q.samples,records:C.s.records};},pendingReading:()=>{const C=lqContext();if(!C)return null;const q=lqState(C);return q.awaiting?{minute:q.awaiting,missing:lqMinuteMissing(C,q.awaiting),sheet:LQ_SHEET[C.key]}:null;},mount:lqMount,unmount:lqUnmount};
 
 initLabTimer();
 window.dispatchEvent(new Event('bench3d-model'));
