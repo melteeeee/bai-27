@@ -445,6 +445,14 @@ button:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid #2B7FD
 
 .src-link{border:0;background:none;padding:2px 4px;margin-left:2px;min-height:28px;font:600 12px Roboto,system-ui,sans-serif;color:var(--brand,#195856);text-decoration:underline;cursor:pointer}
 .src-list{margin:6px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;line-height:1.5;color:var(--y-ink)}
+.intro-k{display:flex;align-items:center;gap:8px}
+.intro-tg{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border:1px solid var(--y-line,#dbe8e5);border-radius:99px;background:#fff;color:var(--brand,#195856);font:700 11.5px Roboto,system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer}
+.intro-tg:hover{background:var(--brand-soft,#e6f0ee)}
+.intro-tg span{display:inline-block;transition:transform .2s}
+.intro-tg[aria-expanded="true"] span{transform:rotate(180deg)}
+/* Màn hình LabQuest mở rộng: chia đôi — trái là màn hình LabQuest, phải là các bình đang đo (camera khung lại); ẩn khung 3 bước */
+.frame.lq-split :is(.steps,.action-bar,.part-card,.cam-hint){display:none!important}
+.frame.lq-split #labquestPanel{left:12px;top:76px;bottom:12px;width:calc(50% - 18px)!important;max-width:none;max-height:none}
 /* ---------- Sửa màn hẹp (11/12/2026) ---------- */
 /* Phiếu bước 3: bảng 3 cột chuyển xếp dọc khi vùng phiếu hẹp, để ô số từng phút đủ rộng */
 .mini-in{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -831,10 +839,11 @@ function syncActionHeight(){ frame.style.setProperty('--ab-h',actionBar.classLis
 window.addEventListener('resize',syncActionHeight);
 
 /* Bước 1 · chuẩn bị */
+let introOpen=false;   // phần Giới thiệu ở bước 1: mặc định thu gọn, bấm nút để mở
 function renderStep0(){
   const c=seen.size,N=EQUIPMENT.length;
-  setPanel(`<div class="panel-k">Giới thiệu</div>
-    <div class="panel-x">Hạt nảy mầm cũng <span class="b">hô hấp</span>: hút khí O₂ và thải khí <span class="b">CO₂</span>. Em dùng <span class="b">cảm biến CO₂</span> và máy <span class="b">LabQuest</span> để đo lượng khí này qua ba thí nghiệm:
+  setPanel(`<div class="panel-k intro-k">Giới thiệu<button type="button" class="intro-tg" id="introTg" aria-expanded="${introOpen}" aria-controls="introBody">${introOpen?'Thu gọn':'Xem'}<span aria-hidden="true">▾</span></button></div>
+    <div class="panel-x" id="introBody"${introOpen?'':' hidden'}>Hạt nảy mầm cũng <span class="b">hô hấp</span>: hút khí O₂ và thải khí <span class="b">CO₂</span>. Em dùng <span class="b">cảm biến CO₂</span> và máy <span class="b">LabQuest</span> để đo lượng khí này qua ba thí nghiệm:
       <div style="margin-top:6px;display:grid;gap:3px"><div>• <span class="b">Ánh sáng</span> có làm thay đổi hô hấp của hạt không?</div><div>• <span class="b">Độ ẩm</span>: hạt khô, hạt ngâm nước và hạt ngập nước khác nhau thế nào?</div><div>• <span class="b">Nồng độ CO₂</span>: khi CO₂ có sẵn nhiều, hạt hô hấp ra sao?</div></div>
       <div style="margin-top:8px;font-size:12px;color:var(--y-mute)">Số đo trên máy là <span class="b">số liệu mô phỏng</span>. <button type="button" class="src-link" id="srcOpen">ⓘ Nguồn và giả định</button></div></div>
     <div class="panel-k" style="margin-top:10px">Nhiệm vụ</div>
@@ -842,6 +851,7 @@ function renderStep0(){
     <div class="panel-x"><div class="meter" aria-label="Đã xem ${c}/${N}">${EQUIPMENT.map(e=>`<i class="${seen.has(e.n)?'on':''}"></i>`).join('')}<b>${c}/${N}</b></div></div>`);
   setActions([{label:`Sang bước 2: Tiến hành thí nghiệm ${ICON.next}`,onClick:()=>go(1)}]);
   $('srcOpen').onclick=openSources;
+  $('introTg').onclick=()=>{ introOpen=!introOpen; renderStep0(); };
   layoutPins();
 }
 
@@ -2087,7 +2097,7 @@ const LOOSE_MSG='Cảm biến cắm chưa kín – bấm vào cảm biến để
 /* tia chọn trúng đầu dò: thân đầu dò (mô hình GLB) không bắt tia của raycaster → coi đầu dò là một ống tròn bán kính ~0,2
    dọc trục của nó (từ đầu ống đo tới đỉnh thân) và xét khoảng cách từ tia tới trục */
 const PROBE_SEG=[new THREE.Vector3(.58,CO2_AXIS_Y,CO2_COLLAR_Z-.55),new THREE.Vector3(.58,CO2_AXIS_Y,CO2_COLLAR_Z+3)];
-let meterZoom=false;   // bấm màn hình LabQuest 3D: camera tới gần để đọc số
+let meterZoom=false,lqSplit=false;   // lqSplit: màn hình LabQuest mở rộng, camera khung các bình ở nửa phải   // bấm màn hình LabQuest 3D: camera tới gần để đọc số
 const probeBtnHit=p=>{ let m=null;p.traverse(o=>{if(!m&&o.name&&/^(05_Power_button_depression|Power_button_elastomer_center|Power_symbol_arc|Power_symbol_stroke)/.test(o.name))m=o;});
   if(!m)return false;p.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);if(b.isEmpty())return false;
   return raycaster.ray.intersectsBox(b.expandByScalar(.06)); };
@@ -4242,6 +4252,16 @@ function computeWant0(){
     want.target.copy(center);want.eye.copy(center).add(new THREE.Vector3(0,.22,1).normalize().multiplyScalar(d));
     return;
   }
+  if(lqSplit&&lqContext()){   // chia đôi màn hình: các bình đang đo nằm gọn ở nửa phải
+    const C=lqContext(),q=lqState(C),V=THREE.Vector3,pts=[],box=new THREE.Box3();
+    const add=o=>{ if(!o||!o.visible) return; box.setFromObject(o); if(box.isEmpty()) return; for(let i=0;i<8;i++) pts.push(new V(i&1?box.max.x:box.min.x,i&2?box.max.y:box.min.y,i&4?box.max.z:box.min.z)); };
+    C.L.flasks.forEach(add); q.probes.forEach((p,j)=>{ if(q.assign[j]>=0) add(p); });
+    if(pts.length){
+      const c=pts.reduce((a,p)=>a.add(p),new V()).multiplyScalar(1/pts.length),dir=new V(0,.5,1).normalize(),fwd=dir.clone().negate(),right=new V(1,0,0),up=new V().crossVectors(right,fwd);
+      const aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1),fx=.5,f=fitPoints(pts,c,fwd,right,up,aspect,fx,.85);
+      if(f){ const sx=(1-fx)*f.d*(1/2.7)*aspect; want.target.set(f.t[0]-sx,f.t[1],f.t[2]); want.eye.copy(want.target).addScaledVector(dir,f.d); return; }
+    }
+  }
   const w=canvas.clientWidth||1,h=canvas.clientHeight||1,aspect=w/h;
   const bench=tn2a.active||tn2b.active||tn2c.active;   // nhìn toàn bàn, không cận cảnh theo dụng cụ
   const ps=stepPreset();
@@ -4885,6 +4905,8 @@ const TN2C_CLOCK_AT=[0.3,0.45];   // đồng hồ bàn 2c: lệch so với đồ
 let lqHideRoot=false;   // bàn LabQuest dùng đồng hồ riêng của bàn (chiếu sáng / ngâm), ẩn đồng hồ chung
 function lqTick(now){
  const C=lqContext(),changed=C?.L!==lqLastContext;lqPanel.hidden=!C;document.body.classList.toggle('lq-active',!!C);
+ {const fr=lqPanel.closest('.frame'),split=!!C&&lqPanel.classList.contains('expanded')&&document.getElementById('p3Modal').hidden&&innerWidth>700;   // màn hình LabQuest mở rộng: chia đôi (trái LabQuest · phải các bình đang đo), ẩn khung 3 bước
+  if(fr&&fr.classList.contains('lq-split')!==split){fr.classList.toggle('lq-split',split);lqSplit=split;tween=true;dirty=true;}}
  const dt=lqLastNow===null?0:Math.max(0,(now-lqLastNow)/1000);lqLastNow=now;
  if(!C){lqHideRoot=false;if(lqLastContext&&labTimerRoot)labTimerRoot.visible=true;lqLastContext=null;return;}
  if(changed){lqLastContext=C.L;document.getElementById('labTimerPanel').hidden=true;}
