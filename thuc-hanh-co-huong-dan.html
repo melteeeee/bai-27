@@ -452,7 +452,9 @@ button:focus-visible,a:focus-visible,.pin:focus-visible{outline:3px solid #2B7FD
 .intro-tg[aria-expanded="true"] span{transform:rotate(180deg)}
 /* Màn hình LabQuest mở rộng: chia đôi — trái là màn hình LabQuest, phải là các bình đang đo (camera khung lại); ẩn khung 3 bước */
 .frame.lq-split :is(.steps,.action-bar,.part-card,.cam-hint){display:none!important}
+.frame:has(#labquestPanel.expanded:not([hidden])) .cam-hint{display:none}   /* LabQuest mở rộng che góc dưới: ẩn dòng hướng dẫn xoay bàn */
 .frame.lq-split #labquestPanel{left:12px;top:76px;bottom:12px;width:calc(50% - 18px)!important;max-width:none;max-height:none}
+.frame.lq-split.lq-split-v #labquestPanel{right:12px;bottom:auto;width:auto!important;height:calc(50% - 82px)}   /* màn dọc: LabQuest nửa trên */
 /* Điện thoại: bảng LabQuest ra khỏi khung 3D, gọn (ẩn nút chưa bấm được); khi phiếu ghi số mở chỉ giữ trạng thái + số ppm */
 @media (max-width:700px){
   #labquestPanel{position:static!important;width:auto!important;max-width:none!important;max-height:none!important;margin:8px 12px 0;box-shadow:none;flex:0 0 auto}
@@ -2136,7 +2138,7 @@ const LOOSE_MSG='Cảm biến cắm chưa kín – bấm vào cảm biến để
 /* tia chọn trúng đầu dò: thân đầu dò (mô hình GLB) không bắt tia của raycaster → coi đầu dò là một ống tròn bán kính ~0,2
    dọc trục của nó (từ đầu ống đo tới đỉnh thân) và xét khoảng cách từ tia tới trục */
 const PROBE_SEG=[new THREE.Vector3(.58,CO2_AXIS_Y,CO2_COLLAR_Z-.55),new THREE.Vector3(.58,CO2_AXIS_Y,CO2_COLLAR_Z+3)];
-let meterZoom=false,lqSplit=false;   // lqSplit: màn hình LabQuest mở rộng, camera khung các bình ở nửa phải   // bấm màn hình LabQuest 3D: camera tới gần để đọc số
+let meterZoom=false,lqSplit=false,lqSplitV=false;   // lqSplit: màn hình LabQuest mở rộng, camera khung các bình ở nửa phải   // bấm màn hình LabQuest 3D: camera tới gần để đọc số
 const probeBtnHit=p=>{ let m=null;p.traverse(o=>{if(!m&&o.name&&/^(05_Power_button_depression|Power_button_elastomer_center|Power_symbol_arc|Power_symbol_stroke)/.test(o.name))m=o;});
   if(!m)return false;p.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(m);if(b.isEmpty())return false;
   return raycaster.ray.intersectsBox(b.expandByScalar(.06)); };
@@ -2996,7 +2998,7 @@ function tn2aTick(now=performance.now()){
     const d=Math.min(target-s.hours,Math.min(simulatedSeconds,secondsToMinute)/3600);
     s.hours+=d;s.heat+=d*tn2aLampF();moving=true;
     if(tn2aLampOnFlask1())s.flask1Lit=true;
-    if(!s.openWarned&&[0,1].some(k=>s.open[k]&&s.count[k]&&s.probeAt!==k&&s.shieldAt!==k)){s.openWarned=true;tn2aEmit({warn:'Có bình chứa hạt đang để hở nút – CO₂ thoát ra ngoài. Nên đậy nút khi chưa đo.'});}
+    if(!s.openWarned&&[0,1].some(k=>s.open[k]&&s.count[k]&&s.probeAt!==k&&!(()=>{const C=lqContext();return !!C&&C.key==='tn2a'&&lqState(C).assign.includes(k);})()&&s.shieldAt!==k)/* đầu dò LabQuest đang gắn = bình đã kín */){s.openWarned=true;tn2aEmit({warn:'Có bình chứa hạt đang để hở nút – CO₂ thoát ra ngoài. Nên đậy nút khi chưa đo.'});}
     if(target-s.hours<=1e-10){s.hours=target;s.timing=false;lightDone=true;}
   }
   if(measuring){
@@ -4139,6 +4141,30 @@ function benchGoal(L,bk){
   return BENCH_ALL[bk];
 }
 /* trả về điểm nhìn + khoảng cách đã làm mượt cho bàn đang mở */
+/* Điện thoại: giữ hướng nhìn hiện tại, tính lại điểm nhìn + khoảng cách để chứa đủ các vật đang hiện trên bàn (đồng hồ, đầu dò cao…). Tính lại mỗi 0,5 s. */
+let phoneFit={k:'',t:0,r:null};
+function benchPhoneFit(L,aspect){
+  const now=performance.now(),k=L.root.uuid+'|'+aspect.toFixed(2)+'|'+yaw.toFixed(2)+'|'+pitch.toFixed(2);
+  if(phoneFit.k===k&&now-phoneFit.t<500) return phoneFit.r;
+  const V=THREE.Vector3,pts=[],b=new THREE.Box3();
+  const add=o=>{ if(!o||!shown(o)) return; b.setFromObject(o); if(b.isEmpty()) return; const z=b.getSize(new V()); if(Math.max(z.x,z.z)>6) return;   // bỏ khay / mặt nền lớn
+    for(let i=0;i<8;i++) pts.push(new V(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z)); };
+  L.root.children.forEach(add); add(labTimerRoot);
+  let r=null;
+  // vùng trống: máy tính bảng dọc có menu bước bên phải phía trên → chọn bên trái hoặc bên dưới menu (vùng nào cho bàn to hơn)
+  const cr=canvas.getBoundingClientRect(),w=cr.width||1,h=cr.height||1,cards=innerWidth>620?[...document.querySelectorAll('.steps > *')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()):[];
+  const regs=[{fx:1,fy:1,ox:0,oy:0}];
+  if(cards.length){ const Lx=Math.min(...cards.map(q=>q.left)),B=Math.max(...cards.map(q=>q.bottom)),ab=document.querySelector('.action-bar'),abr=ab&&ab.offsetParent?ab.getBoundingClientRect():null,bot=abr&&abr.height?Math.min(cr.bottom,abr.top-8):cr.bottom;
+    const fx=Math.min(1,(Lx-cr.left-16)/w),fy=Math.min(1,(bot-B-12)/h);
+    regs.length=0; if(fx>=.4) regs.push({fx,fy:1,ox:1-fx,oy:0}); if(fy>=.35) regs.push({fx:1,fy,ox:0,oy:((B+12+bot)/2-(cr.top+h/2))/(h/2)});   // vùng quá nhỏ thì bỏ
+    if(!regs.length) regs.push({fx:1,fy:1,ox:0,oy:0}); }
+  if(pts.length){ const c=pts.reduce((a,p)=>a.add(p),new V()).multiplyScalar(1/pts.length),cp=Math.cos(pitch);
+    const dir=new V(Math.sin(yaw)*cp,Math.sin(pitch),Math.cos(yaw)*cp),fwd=dir.clone().negate(),right=new V(Math.cos(yaw),0,-Math.sin(yaw)),up=new V().crossVectors(right,fwd);
+    for(const g of regs){ const f=fitPoints(pts,c,fwd,right,up,aspect,g.fx,.94,1,g.fy); if(!f) continue;
+      if(!r||f.d<r.d){ const tan=1/2.7,sx=g.ox*f.d*tan*aspect,sy=g.oy*f.d*tan;
+        r={d:f.d,t:[f.t[0]+sx*right.x+sy*up.x,f.t[1]+sy*up.y,f.t[2]+sx*right.z+sy*up.z]}; } } }
+  phoneFit={k,t:now,r}; return r;
+}
 function benchCam(aspect){
   const L=activeLab(); if(!L){ BC.on=false; BC.step=''; return null; }
   const bk=tn2a.active?'c':tn2b.active?'d':'e',g=benchGoal(L,bk);
@@ -4147,6 +4173,7 @@ function benchCam(aspect){
   const k=1-Math.exp(-camDt*3.2);
   if(!camTouched){ BC.t.x+=(g.t[0]-BC.t.x)*k; BC.t.y+=(g.t[1]-BC.t.y)*k; BC.t.z+=(g.t[2]-BC.t.z)*k; yaw+=(Y-yaw)*k; pitch+=(g.pitch-pitch)*k; distance+=(16.5-distance)*k; }
   if(!(CAM_FREE&&camTouched)){ BC.w+=(g.w-BC.w)*k; BC.h+=(g.h-BC.h)*k; }
+  if(g.fix&&(innerWidth<=620||aspect<1.3)){ const f=benchPhoneFit(L,aspect); if(f){ actFocus={t:f.t,w:BC.w,h:BC.h}; return {t:f.t,d:f.d*distance/16.5}; } }   // điện thoại, máy tính bảng dọc: góc chốt sẵn (canh cho màn ngang) hẹp quá, khung lại cho đủ dụng cụ
   if(g.fix){ actFocus={t:[BC.t.x,BC.t.y,BC.t.z],w:BC.w,h:BC.h}; return {t:[BC.t.x,BC.t.y,BC.t.z],d:g.fix.d*distance/16.5}; }   // góc chốt sẵn: giữ đúng điểm nhìn + khoảng cách
   // phần màn hình còn thấy được: máy tính trừ bảng hướng dẫn bên phải
   const st=innerWidth>620&&document.querySelector('.steps'),cw=canvas.clientWidth||1,fx=st?Math.max(.5,1-(st.getBoundingClientRect().width+24)/cw):1;
@@ -4297,8 +4324,8 @@ function computeWant0(){
     C.L.flasks.forEach(add); q.probes.forEach((p,j)=>{ if(q.assign[j]>=0) add(p); });
     if(pts.length){
       const c=pts.reduce((a,p)=>a.add(p),new V()).multiplyScalar(1/pts.length),dir=new V(0,.5,1).normalize(),fwd=dir.clone().negate(),right=new V(1,0,0),up=new V().crossVectors(right,fwd);
-      const aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1),fx=.5,f=fitPoints(pts,c,fwd,right,up,aspect,fx,.85);
-      if(f){ const sx=(1-fx)*f.d*(1/2.7)*aspect; want.target.set(f.t[0]-sx,f.t[1],f.t[2]); want.eye.copy(want.target).addScaledVector(dir,f.d); return; }
+      const aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1),fx=lqSplitV?1:.5,fy=lqSplitV?.5:1,f=fitPoints(pts,c,fwd,right,up,aspect,fx,.72,1,fy);   // chừa lề: chụp che sáng, nút bình không sát mép
+      if(f){ const tan=1/2.7,sx=(1-fx)*f.d*tan*aspect,sy=lqSplitV?.5*f.d*tan:0; want.target.set(f.t[0]-sx+up.x*sy,f.t[1]+up.y*sy,f.t[2]+up.z*sy); want.eye.copy(want.target).addScaledVector(dir,f.d); return; }   // dọc: các bình ở nửa dưới
     }
   }
   const w=canvas.clientWidth||1,h=canvas.clientHeight||1,aspect=w/h;
@@ -4946,8 +4973,10 @@ function lqTick(now){
  const C=lqContext(),changed=C?.L!==lqLastContext;lqPanel.hidden=!C;document.body.classList.toggle('lq-active',!!C);
  {const st=document.getElementById('stage'),mob=innerWidth<=700;   // điện thoại: bảng LabQuest nằm ngay dưới khung 3D (không đè lên bàn thí nghiệm)
   if(mob&&lqPanel.parentElement===st){st.after(lqPanel);dirty=true;}else if(!mob&&lqPanel.parentElement!==st){st.append(lqPanel);dirty=true;}}
- {const fr=lqPanel.closest('.frame'),split=!!C&&lqPanel.classList.contains('expanded')&&document.getElementById('p3Modal').hidden&&innerWidth>700;   // màn hình LabQuest mở rộng: chia đôi (trái LabQuest · phải các bình đang đo), ẩn khung 3 bước
-  if(fr&&fr.classList.contains('lq-split')!==split){fr.classList.toggle('lq-split',split);lqSplit=split;tween=true;dirty=true;}}
+ if(changed&&C)lqPanel.classList.remove('expanded');   // sang thí nghiệm khác: thu nhỏ LabQuest để thấy lại chỉ dẫn
+ {const fr=lqPanel.closest('.frame'),split=!!C&&lqPanel.classList.contains('expanded')&&lqState(C).mounted&&document.getElementById('p3Modal').hidden&&innerWidth>700;   // màn hình LabQuest mở rộng: chia đôi (trái LabQuest · phải các bình đang đo), ẩn khung 3 bước
+  const vert=split&&fr.clientWidth<fr.clientHeight;   // màn dọc: chia trên (LabQuest) / dưới (các bình)
+  if(fr&&(fr.classList.contains('lq-split')!==split||fr.classList.contains('lq-split-v')!==vert)){fr.classList.toggle('lq-split',split);fr.classList.toggle('lq-split-v',vert);lqSplit=split;lqSplitV=vert;tween=true;dirty=true;}}
  const dt=lqLastNow===null?0:Math.max(0,(now-lqLastNow)/1000);lqLastNow=now;
  if(!C){lqHideRoot=false;if(lqLastContext&&labTimerRoot)labTimerRoot.visible=true;lqLastContext=null;return;}
  if(changed){lqLastContext=C.L;document.getElementById('labTimerPanel').hidden=true;}
