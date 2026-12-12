@@ -913,7 +913,18 @@ function sfx(kind){
   }catch(e){}
 }
 window.sfx=sfx;
-function toast(text,warn){ sfx(warn?'warn':/^✓/.test(text)?'ok':''); const t=$('toast'); t.textContent=text; t.classList.toggle('warn',!!warn); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
+/* nhật ký: mọi phản hồi học sinh thấy (✓ đúng / cảnh báo sai thao tác), bỏ trùng trong 3 giây */
+let trkToast={t:'',at:0};
+function trkFeedback(text,warn){ const now=Date.now(); if(text===trkToast.t&&now-trkToast.at<3000) return; trkToast={t:text,at:now};
+  window.YBTrack?.track(warn?'warn':'feedback',{msg:String(text).slice(0,120),bench:step===1?'abc'[ex]:undefined},step); }
+/* nhật ký: nhiệm vụ vừa xong — tên, tự làm hay bấm Làm nhanh, số giây kể từ nhiệm vụ trước */
+const goalSeen={},goalT={},quickGoal={};   // quickGoal[bàn]: số thứ tự nhiệm vụ đã bấm Làm nhanh
+function goalLog(key,goals){ const prev=goalSeen[key],now=Date.now(); goalSeen[key]=goals.map(g=>!!g.done);
+  if(!prev||prev.length!==goals.length||goals.some((g,i)=>!g.done&&prev[i])){ goalT[key]=now; return; }   // vừa vào bàn / làm lại: chỉ đặt mốc
+  goals.forEach((g,i)=>{ if(!g.done||prev[i]) return;
+    window.YBTrack?.track('task_done',{bench:key.slice(3),task:i+1,name:String(g.t).replace(/<[^>]*>/g,'').slice(0,80),quick:quickGoal[key]===i,bad:g.bad?String(g.bad).replace(/<[^>]*>/g,'').slice(0,60):undefined,sec:Math.round((now-(goalT[key]||now))/1000)},step);
+    goalT[key]=now; }); }
+function toast(text,warn){ trkFeedback(text,warn); sfx(warn?'warn':/^✓/.test(text)?'ok':''); const t=$('toast'); t.textContent=text; t.classList.toggle('warn',!!warn); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600); }
 /* nút trong bảng: tua 2 giờ (bấm lúc nào cũng được) · mở phiếu số 1 khi đã chờ từ 1 giờ */
 function bindExpTabs(){
   panel.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{ ex=+b.dataset.x; si=0; renderStep1(); });
@@ -1059,6 +1070,7 @@ function renderBench(key,exi,sheet,name){
   const head=`<div class="xseg sub" role="group" aria-label="Các yếu tố ảnh hưởng đến hô hấp">${EXPS.map((x,i)=>`<button type="button" data-x="${i}" aria-pressed="${i===exi}">${x.label}</button>`).join('')}</div>`;
   if(!B?.enter()){ setPanel(head+`<div class="panel-t">Đang tải dụng cụ cho thí nghiệm ${name}…</div>`); bindExpTabs(); setActions([]); return; }
   const s=B.state(),f=s.probeAt+1,measuring=s.measuring;
+  goalLog(key,s.goals);
   const parallelLight=key==='tn2a'&&f===1&&measuring;
   const showMeasurement=measuring&&(!s.timing||key==='tn2a'||s.parallelSoak);
   const lightingReading=`${fmtHMS(s.hours*3600)} / ${fmtHMS(s.lightSeconds??s.soakSeconds??7200)}`;
@@ -1100,7 +1112,7 @@ function renderBench(key,exi,sheet,name){
   goalScroll(key+':'+cur);
   bindExpTabs();
   $('benchReset').onclick=()=>{ if(confirm(`Làm lại thí nghiệm ${name}? Số liệu đã ghi trong phiếu vẫn được giữ.`)) B.restart(); };
-  if($('benchQuick')) $('benchQuick').onclick=()=>B.quick();
+  if($('benchQuick')) $('benchQuick').onclick=()=>{ quickGoal[key]=cur; B.quick(); };
   let acts=[];
   if(showMeasurement){
     // hết một phút: chỉ còn nút Điền phiếu (nổi bật); ghi xong số của phút đó mới hiện nút đo tiếp — máy không điền hộ
@@ -2924,7 +2936,7 @@ function tn2aDown(e){
   const h=tn2aHit(e),p=h&&(floorPoint(e)||h.o.getWorldPosition(new THREE.Vector3()));if(!p)return false;
   const {o,key}=h,w=tn2aWorld(o),base=key==='probe'?lab3.probe.position.y:0;
   tn2aDrag={o,key,y:key==='probe'?Math.max(base,.45):key==='lamp'?0:.3,dx:w.x-p.x,dz:w.z-p.z,x0:e.clientX,y0:e.clientY,moved:0};
-  tn2aDrag.startedWhileMeasuring=key==='probe'&&tn2a.playing;
+  tn2aDrag.startedWhileMeasuring=key==='probe'&&tn2a.playing;trk3('grab',{bench:'a',obj:key});
   if(key==='probe')lab3.probe.rotation.set(0,0,0);   // nhấc cảm biến khỏi bình
   if(key==='shield'){
     if(tn2a.shieldAt>=0&&tn2a.probeAt===tn2a.shieldAt){tn2aDrag=null;tn2aEmit({warn:'Rút đầu dò ra trước khi nhấc chụp.'});return true;}
@@ -2944,7 +2956,7 @@ function tn2aMove(e){
 function tn2aUp(cancelled=false){
   if(!tn2aDrag)return false;const {o,key,moved,startedWhileMeasuring}=tn2aDrag;tn2aDrag=null;
   if(key==='probe'&&(cancelled||(startedWhileMeasuring&&moved<5))){tn2aApply();return true;}
-  const L=lab3,s=tn2a,t=tn2aNearest(key,o);
+  const L=lab3,s=tn2a,t=tn2aNearest(key,o);trkUp('a',key,moved,t);
   if(key==='shield'){
     if(moved<5){tn2aApply();tn2aHover(o,true);return true;}
     tn2aPlaceShield(t?.near?+t.k[5]:-1);return true;
@@ -3514,7 +3526,7 @@ function tn2bDown(e){
   const {o,key}=h,w=tn2bWorld(o);
   if(key==='shield'&&tn2b.probeAt>=0){tn2bEmit({warn:'Rút đầu dò ra trước khi di chuyển chụp.'});return true;}
   tn2bDrag={o,key,y:key==='probe'?Math.max(lab4.probe.position.y,.45):key==='shield'?1.5:.3,dx:w.x-p.x,dz:w.z-p.z,x0:e.clientX,y0:e.clientY,moved:0};
-  tn2bDrag.startedWhileMeasuring=key==='probe'&&tn2b.playing;
+  tn2bDrag.startedWhileMeasuring=key==='probe'&&tn2b.playing;trk3('grab',{bench:'b',obj:key});
   if(key==='probe')lab4.probe.rotation.set(0,0,0);
   tn2bRings();canvas.style.cursor='grabbing';return true;
 }
@@ -3529,7 +3541,7 @@ function tn2bMove(e){
 function tn2bUp(cancelled=false){
   if(!tn2bDrag)return false;const {o,key,moved,startedWhileMeasuring}=tn2bDrag;tn2bDrag=null;
   if(key==='probe'&&(cancelled||(startedWhileMeasuring&&moved<5))){tn2bApply();return true;}
-  const L=lab4,s=tn2b,t=tn2bNearest(key,o);
+  const L=lab4,s=tn2b,t=tn2bNearest(key,o);trkUp('b',key,moved,t);
   if(key==='shield'){
     if(moved<5){tn2bApply();tn2bHover(o,true);return true;}
     tn2bPlaceShield(t?.near?+t.k[5]:-1);return true;
@@ -3972,7 +3984,7 @@ function tn2cDown(e){
   const h=tn2cHit(e),p=h&&(floorPoint(e)||h.o.getWorldPosition(new THREE.Vector3()));if(!p)return false;
   const {o,key}=h,w=tn2cWorld(o);
   tn2cDrag={o,key,y:key==='probe'?Math.max(lab5.probe.position.y,.45):key==='match'?Math.max(o.position.y,.75):.3,dx:w.x-p.x,dz:w.z-p.z,x0:e.clientX,y0:e.clientY,moved:0};
-  tn2cDrag.startedWhileMeasuring=key==='probe'&&tn2c.playing;
+  tn2cDrag.startedWhileMeasuring=key==='probe'&&tn2c.playing;trk3('grab',{bench:'c',obj:key});
   if(key==='probe')lab5.probe.rotation.set(0,0,0);
   if(key==='tweezers')tn2c.twTouched=true;
   tn2cRings();canvas.style.cursor='grabbing';return true;
@@ -3988,7 +4000,7 @@ function tn2cMove(e){
 function tn2cUp(cancelled=false){
   if(!tn2cDrag)return false;const {o,key,moved,startedWhileMeasuring}=tn2cDrag;tn2cDrag=null;
   if(key==='probe'&&(cancelled||(startedWhileMeasuring&&moved<5))){tn2cApply();return true;}
-  const L=lab5,s=tn2c,t=tn2cNearest(key,o);
+  const L=lab5,s=tn2c,t=tn2cNearest(key,o);trkUp('c',key,moved,t);
   if(key==='probe'&&moved<5&&s.probeAt>=0&&L.probeLoose){L.probeLoose=false;tn2cBusy=true;o.rotation.set(-Math.PI/2,0,0);animateTo(o,L.attach[s.probeAt].toArray(),.3,()=>tn2cDone({ok:'Đã ấn chặt cảm biến, bình kín.'}),0,-Math.PI/2);return true;}   // ấn chặt
   if(key==='probe'&&moved<5&&s.probeAt<0){tn2cBusy=true;animateTo(o,L.probeHome.toArray(),.2,()=>{tn2cBusy=false;tn2cApply();sensorBlow(L,tn2cEmit);},0,0);return true;}   // bấm (không kéo): thổi thử
   if(moved>=5&&t&&t.near&&!t.why){
@@ -4538,6 +4550,15 @@ function collide(mover){
   }
 }
 function wake(g){ g.userData.wob=Math.max(g.userData.wob||0,.035); }
+/* ---- nhật ký thao tác 3D (YBTrack): cầm lên / thả vào đâu / bấm vào dụng cụ ---- */
+const TRK_VI={probe:'Đầu dò',shield:'Chụp che sáng',lamp:'Đèn',tweezers:'Nhíp',match:'Que diêm',film:'Màng bọc',stock:'Hạt đậu xanh',beaker:'Cốc nước',dish:'Đĩa hạt'};
+const trkName=k=>k==null?null:/^flask\d$/.test(k)?'Bình '+(+k[5]+1):TRK_VI[k]||String(k).slice(0,40);
+const trkItem=n=>(document.querySelector(`.pin[data-n="${n}"] span`)?.textContent||String(n)).slice(0,40);   // bàn chuẩn bị: số → tên dụng cụ
+function trk3(ev,d){ try{ if(d&&d.obj!=null&&d.bench!=='prep')d.obj=trkName(d.obj); if(d&&d.to!=null)d.to=trkName(d.to); window.YBTrack&&window.YBTrack.track(ev,d); }catch(err){} }
+function trkUp(b,key,moved,t){   // t: đích gần nhất (tn2?Nearest) — near: thả trúng đích, why: lý do không nhận
+  const to=t&&t.near?t.k:null,why=t&&t.near&&t.why?String(t.why).slice(0,60):undefined;
+  trk3(moved<5?'tap':'drop',moved<5?{bench:b,obj:key}:{bench:b,obj:key,to,ok:!!to&&!why,why});
+}
 function pickHit(e){
   if(under) return null;
   aim(e); const hit=raycaster.intersectObjects(labTimerRoot?[...draggables,labTimerRoot]:draggables,true).find(h=>shown(h.object)); if(!hit) return null;
@@ -4669,7 +4690,7 @@ canvas.addEventListener('pointerdown',e=>{
     const h=pickHit(e);
     const p=h&&floorPoint(e);
     if(!h&&!(tn2a.active||tn2b.active||tn2c.active)) bgClick={x0:e.clientX,y0:e.clientY};
-    if(h&&p){ drag={g:h.g,dx:h.g.position.x-p.x,dz:h.g.position.z-p.z,x0:e.clientX,y0:e.clientY,moved:0}; h.g.userData.lift=.22; canvas.style.cursor='grabbing'; dirty=true; return; }
+    if(h&&p){ drag={g:h.g,dx:h.g.position.x-p.x,dz:h.g.position.z-p.z,x0:e.clientX,y0:e.clientY,moved:0}; trk3('grab',{bench:'prep',obj:trkItem(h.g.userData.item)}); h.g.userData.lift=.22; canvas.style.cursor='grabbing'; dirty=true; return; }
   }
   if(drag){ drag.g.userData.lift=0; drag=null; }
 });
@@ -4714,7 +4735,7 @@ canvas.addEventListener('pointermove',e=>{
   if(tn2bDrag&&!pointers.size) tn2bUp(e.type!=='pointerup');
   if(tn2cDrag&&!pointers.size) tn2cUp(e.type!=='pointerup');
   if(bgClick&&!pointers.size){ const c=e.type==='pointerup'; bgClick=null; if(c) window.bellModel.onPick&&window.bellModel.onPick(0); }   // bàn chuẩn bị: bấm ra ngoài → đóng ghi chú, về góc tổng quan
-  if(drag&&!pointers.size){ const g=drag.g,click=drag.x0!==undefined&&drag.moved<5; g.userData.lift=0; drag=null; if(click&&e.type==='pointerup'&&g.userData.item) window.bellModel.onPick&&window.bellModel.onPick(g.userData.item); }   // bàn chuẩn bị: bấm (không kéo) vào dụng cụ → mở ghi chú, camera lại gần
+  if(drag&&!pointers.size){ const g=drag.g,click=drag.x0!==undefined&&drag.moved<5; g.userData.lift=0; drag=null; if(drag===null&&g.userData.item&&e.type==='pointerup') trk3(click?'tap':'drop',{bench:'prep',obj:trkItem(g.userData.item)}); if(click&&e.type==='pointerup'&&g.userData.item) window.bellModel.onPick&&window.bellModel.onPick(g.userData.item); }   // bàn chuẩn bị: bấm (không kéo) vào dụng cụ → mở ghi chú, camera lại gần
   canvas.style.cursor='';
 }));
 canvas.addEventListener('wheel',e=>{ e.preventDefault(); setAuto(false); tween=false; camTouched=true; distance=Math.max(DMIN,Math.min(DMAX,distance*Math.exp(e.deltaY*.001))); },{passive:false});
