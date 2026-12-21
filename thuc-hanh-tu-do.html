@@ -3741,13 +3741,12 @@ const TN2C_MATCH_REST=[0,.16,.08];   // que diêm nằm trên lớp hạt, giữ
 let lab5=null,tn2cBusy=false,tn2cDrag=null;
 /* nồng độ ban đầu và tốc độ tăng (ppm, minh hoạ): que diêm cháy trong bình 250 ml đẩy CO₂ lên vài nghìn ppm → CO₂ cao ức chế hô hấp, hạt hô hấp chậm lại (hệ số minh hoạ; que diêm thật có thể tạo CO₂ cao hơn nhiều);
    không đậy màng bọc kịp thì một phần khí thoát ra */
-/* đậy càng chậm (giây thật sau khi que diêm tắt) thì CO₂ thoát ra càng nhiều: đậy ngay ≈ 4000 ppm, chậm dần về ≈ 1600 */
-/* mô hình khí từng bình: mỗi que diêm cháy hết cộng CO₂ (ít dần khi O₂ giảm); bình hở / chưa đậy kín thì CO₂ thoát dần về 420 ppm; đã đo thì giữ đúng số lúc bắt đầu đo */
+/* mô hình khí từng bình — DÙNG CHUNG với chế độ có hướng dẫn (giữ hai bản giống hệt nhau): mỗi que diêm cháy hết cộng CO₂ (ít dần khi O₂ giảm); bình hở / chưa đậy kín thì CO₂ thoát dần về 420 ppm; đã đo thì giữ đúng số lúc bắt đầu đo */
 const TN2C_BURN_S=3,TN2C_MATCH_PPM=2300,TN2C_LEAK_TAU=25;
 const tn2cBurning=k=>tn2c.burn[k]>0;
 const tn2cSealed=k=>!tn2c.open[k]||tn2c.filmOn[k]||tn2cProbed(k);
 function tn2cStart(k){const s=tn2c,q=lab5?.lq,started=q&&(q.running||q.elapsed>0);return Math.round(started&&s.startCO2[k]!=null?s.startCO2[k]:s.co2[k]);}
-// bình đốt que diêm: CO₂ ban đầu cao ức chế hô hấp → hạt hô hấp chậm hơn (hệ số 0,4 chỉ mang tính minh hoạ)
+// CO₂ ban đầu cao ức chế hô hấp: hệ số giảm dần từ 1 (420 ppm) xuống 0,4 (từ 4020 ppm) — minh hoạ, chưa hiệu chuẩn
 function tn2cRate(k){const s=tn2c,g=s.count[k]*TRIP_G,c0=tn2cStart(k),f=1-.6*Math.min(1,Math.max(0,(c0-420)/3600));return respRate(RESP_Q.sprout,g,airMl(g))*f;}   // CO₂ ban đầu cao ức chế hô hấp (hệ số minh hoạ, chưa hiệu chuẩn)
 const tn2cVal=(k,t)=>co2Reading(tn2cStart(k),tn2cRate(k),t,5.2+k*1.3);
 const tn2cFull=k=>tn2c.count[k]>=TN2A_TRIPS;
